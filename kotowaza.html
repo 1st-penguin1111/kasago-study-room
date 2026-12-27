@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ことわざ・慣用句クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceaf2; --card:#ffffff; --ink:#1d2138; --sub:#5b6076; --line:#d8d5e4;
+  --indigo:#2b3a7d; --indigo2:#161f4a; --verm:#d64533; --gold:#c9962e; --good:#1e7d4f; --bad:#c0392b;
+  --chip:#efedf6; --shadow:0 10px 30px rgba(28,32,84,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#11142a; --card:#1b1f3d; --ink:#eef0fa; --sub:#a8adc6; --line:#30365c;
+    --indigo:#9aa8ea; --indigo2:#0a0e2c; --chip:#242a4e; --shadow:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+input{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 48px}
+.serif{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
+[hidden]{display:none!important}
+
+.hero{background:linear-gradient(150deg,var(--indigo2) 0%,#2b3a7d 55%,#6a2b6e 135%);
+  color:#fff;border-radius:22px;padding:28px 22px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"言";position:absolute;right:-10px;bottom:-48px;font-size:190px;line-height:1;
+  font-family:"Shippori Mincho B1",serif;font-weight:800;color:rgba(255,255,255,.09);pointer-events:none}
+.hero .range{display:inline-block;background:var(--verm);color:#fff;font-weight:700;font-size:13px;
+  padding:4px 12px;border-radius:999px;letter-spacing:.08em}
+.hero h1{margin:14px 0 6px;font-size:clamp(25px,6.8vw,43px);line-height:1.28;font-weight:800;position:relative;z-index:1}
+.hero p{margin:0;color:#d9dcf2;font-size:15px;line-height:1.75;max-width:34em;position:relative;z-index:1}
+.timeline{display:flex;align-items:center;margin:22px 2px 4px;position:relative;z-index:1}
+.timeline .pt{flex:1;text-align:center;position:relative;padding-top:16px;font-size:11px;font-weight:700;color:#cfd4f2;line-height:1.35}
+.timeline .pt::before{content:"";position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(201,150,46,.35)}
+.timeline::before{content:"";position:absolute;top:8px;left:6%;right:6%;height:2px;background:rgba(255,255,255,.35)}
+.example{margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.example h2{margin:0 0 10px;font-size:14px;color:var(--sub);letter-spacing:.06em}
+.ex-clues{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ex-clues span{background:var(--chip);border:1px dashed var(--gold);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14.5px}
+.ex-clues .arrow{color:var(--verm);font-weight:900;border:none;background:none;padding:0 2px}
+.ex-clues .ans{background:var(--indigo);color:#fff;border:1px solid var(--indigo)}
+@media(prefers-color-scheme:dark){.ex-clues .ans{background:#3a4a8a;border-color:#3a4a8a}}
+.countrow{display:flex;align-items:center;gap:10px;margin:20px 2px 0;flex-wrap:wrap}
+.countrow .lbl{font-weight:900;font-size:15px}
+.seg{display:flex;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{border:none;background:none;color:var(--sub);font-weight:900;font-size:15px;border-radius:999px;padding:6px 18px;min-height:38px}
+.seg button.on{background:var(--verm);color:#fff}
+.modes{display:grid;gap:12px;margin-top:14px}
+@media(min-width:620px){.modes{grid-template-columns:1fr 1fr}.mode.main{grid-column:1/-1}}
+.mode{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:16px 18px;color:var(--ink);box-shadow:0 3px 12px rgba(28,32,84,.06);transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--gold)}
+.mode:active{transform:scale(.99)}
+.mode .t{font-size:18px;font-weight:900;display:flex;align-items:center;gap:10px}
+.mode .t .n{margin-left:auto;font-size:13px;color:#fff;background:var(--indigo);padding:2px 10px;border-radius:999px;font-weight:700;white-space:nowrap}
+@media(prefers-color-scheme:dark){.mode .t .n{background:#3a4a8a}}
+.mode .d{margin-top:5px;font-size:13.5px;color:var(--sub);line-height:1.65}
+.mode.main{background:linear-gradient(135deg,#2b3a7d,#5a2b6e);color:#fff;border:none}
+.mode.main .d{color:#d5d9f4}
+.mode.main .t .n{background:var(--verm)}
+.listbtn{display:block;width:100%;margin-top:14px;background:var(--card);color:var(--ink);
+  border:2px dashed var(--gold);border-radius:15px;padding:14px;font-size:16px;font-weight:900}
+.howto{margin-top:22px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.howto h2{margin:0 0 8px;font-size:15px}
+.howto ul{margin:0;padding-left:1.25em;font-size:14px;line-height:1.9;color:var(--sub)}
+.howto b{color:var(--ink)}
+
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.quit{background:none;border:1.5px solid var(--line);color:var(--sub);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:38px}
+.qcount{font-weight:900;font-size:16px}
+.score{margin-left:auto;font-weight:900;color:var(--indigo);font-size:16px;text-align:right}
+.score small{color:var(--sub);font-weight:700}
+.progress{height:10px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--verm));border-radius:999px;transition:width .45s ease}
+.qcard{background:var(--card);border-radius:22px;box-shadow:var(--shadow);border:1.5px solid var(--line);padding:20px 18px}
+.qmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qmeta .cat{background:var(--chip);border:1px solid var(--line);color:var(--sub);font-size:12.5px;font-weight:900;
+  padding:3px 11px;border-radius:999px}
+.qmeta .cat.kotowaza{color:var(--verm);border-color:var(--verm)}
+.qmeta .cat.kanyoku{color:var(--indigo);border-color:var(--indigo)}
+.qmeta .pts{margin-left:auto;font-weight:900;color:var(--verm);font-size:14px}
+.qtext{margin:16px 0 4px;font-size:clamp(21px,5.5vw,28px);font-weight:800;text-align:center;line-height:1.55}
+.qtext .blank{display:inline-block;min-width:2.2em;padding:0 .15em;border-bottom:4px solid var(--verm);color:var(--verm)}
+.qsub{margin:6px 0 0;text-align:center;color:var(--sub);font-size:13.5px}
+.hintbox{margin-top:16px;background:var(--chip);border:1.5px dashed var(--gold);border-radius:14px;
+  padding:13px 15px;font-size:15.5px;font-weight:700;line-height:1.7;animation:pop .3s ease}
+.hintbox .hl{color:var(--gold);font-weight:900;font-size:12.5px;letter-spacing:.08em;display:block;margin-bottom:2px}
+.morebtn{display:block;width:100%;margin-top:14px;background:none;border:2px dashed var(--verm);color:var(--verm);
+  border-radius:14px;padding:12px;font-size:15.5px;font-weight:900}
+.morebtn:disabled{opacity:.45;cursor:default}
+.choices{display:grid;gap:11px;margin-top:20px}
+@media(min-width:620px){.choices{grid-template-columns:1fr 1fr}}
+.choice{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);
+  border:2px solid var(--line);border-radius:15px;padding:13px 16px;font-size:17px;font-weight:700;color:var(--ink);
+  transition:border-color .15s,background .15s;line-height:1.45}
+.choice .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--chip);color:var(--indigo);
+  display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
+.choice:not(:disabled):hover{border-color:var(--gold)}
+.choice:disabled{cursor:default;opacity:.75}
+.choice.correct{border-color:var(--good);background:rgba(30,125,79,.12);opacity:1}
+.choice.correct .k{background:var(--good);color:#fff}
+.choice.wrong{border-color:var(--bad);background:rgba(192,57,43,.10);opacity:1}
+.choice.wrong .k{background:var(--bad);color:#fff}
+.choice .mark{margin-left:auto;font-weight:900;font-size:19px;flex:none}
+.choice.correct .mark{color:var(--good)} .choice.wrong .mark{color:var(--bad)}
+
+.answer{display:none;margin-top:18px;background:var(--card);border-radius:22px;box-shadow:var(--shadow);
+  border:1.5px solid var(--line);padding:20px 18px}
+.answer.show{display:block;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.answer.show,.hintbox{animation:none}.progress i{transition:none}}
+.verdict{font-size:15px;font-weight:900;letter-spacing:.06em}
+.verdict.ok{color:var(--good)} .verdict.ng{color:var(--bad)}
+.ansname{margin:4px 0 2px;font-size:clamp(25px,6.5vw,35px);font-weight:800;line-height:1.35}
+.era{display:inline-block;background:var(--indigo);color:#fff;font-size:13px;font-weight:700;
+  padding:3px 12px;border-radius:999px;margin:8px 6px 4px 0}
+@media(prefers-color-scheme:dark){.era{background:#3a4a8a}}
+.did{margin:10px 0 0;font-size:16px;line-height:1.95}
+.rei{margin:12px 0 0;background:var(--chip);border-radius:12px;padding:11px 14px;font-size:15px;line-height:1.8}
+.rei .rl{color:var(--gold);font-weight:900;font-size:12.5px;letter-spacing:.08em;display:block}
+.nextbtn{display:block;width:100%;margin-top:20px;background:var(--verm);color:#fff;border:none;border-radius:15px;
+  padding:15px;font-size:18px;font-weight:900;box-shadow:0 6px 18px rgba(214,69,51,.35)}
+.nextbtn:active{transform:scale(.99)}
+
+.result-hero{text-align:center;background:linear-gradient(150deg,var(--indigo2),#2b3a7d 60%,#6a2b6e 135%);
+  color:#fff;border-radius:22px;padding:30px 20px 26px;box-shadow:var(--shadow)}
+.result-hero .lbl{font-size:14px;font-weight:700;color:#cfd4f2;letter-spacing:.15em}
+.result-hero .big{font-size:64px;font-weight:800;line-height:1.15;margin:4px 0}
+.result-hero .big small{font-size:26px;color:#cfd4f2}
+.result-hero .sub2{font-size:15px;font-weight:700;color:#d9dcf2}
+.result-hero .msg{font-size:17px;font-weight:700;line-height:1.7;margin-top:8px}
+.review{margin-top:20px;display:grid;gap:11px}
+.review h2{margin:4px 2px 2px;font-size:17px}
+.rev{display:flex;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;align-items:flex-start}
+.rev .nm{font-weight:900;font-size:16.5px}
+.rev .er{font-size:12.5px;color:var(--gold);font-weight:900}
+.rev .ds{font-size:13.5px;color:var(--sub);line-height:1.7;margin-top:3px}
+.rev .ox{margin-left:auto;flex:none;font-size:22px;font-weight:900;text-align:center}
+.rev .ox small{display:block;font-size:11px;color:var(--sub)}
+.rev .ox.ok{color:var(--good)} .rev .ox.ng{color:var(--bad)}
+.result-btns{display:grid;gap:11px;margin-top:22px}
+@media(min-width:620px){.result-btns{grid-template-columns:1fr 1fr}}
+.bigbtn{border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:900}
+.bigbtn.primary{background:var(--verm);color:#fff;box-shadow:0 6px 18px rgba(214,69,51,.35)}
+.bigbtn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+
+.listhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.listhead h2{margin:0;font-size:21px;font-weight:800}
+.searchbox{width:100%;padding:13px 16px;font-size:16px;border:2px solid var(--line);border-radius:14px;
+  background:var(--card);color:var(--ink);min-height:48px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.filters button{border:1.5px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;
+  padding:7px 16px;font-weight:900;font-size:14px;min-height:40px}
+.filters button.on{background:var(--indigo);border-color:var(--indigo);color:#fff}
+@media(prefers-color-scheme:dark){.filters button.on{background:#3a4a8a;border-color:#3a4a8a}}
+.listcount{color:var(--sub);font-size:13px;font-weight:700;margin:8px 2px 12px}
+.wordlist{display:grid;gap:10px}
+.word{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 15px}
+.word summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;min-height:32px}
+.word summary::-webkit-details-marker{display:none}
+.word .nm{font-weight:900;font-size:17px}
+.word .er{margin-left:auto;font-size:12px;font-weight:900;color:var(--gold);white-space:nowrap}
+.word .ds{font-size:14px;color:var(--sub);line-height:1.75;margin-top:7px}
+.word .rei{font-size:14px;margin-top:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== START ===== -->
+  <section id="screen-start">
+    <div class="hero">
+      <span class="range">国語 ・ 中2まで</span>
+      <h1 class="serif">ことわざ・慣用句<br>クイズ</h1>
+      <p id="hero-desc">先人の知恵がつまったことわざと、体の部位を使った慣用句。意味当て・穴埋め・逆引きの3タイプで、言葉のセンスを磨こう。ヒントなしで当てると高得点だよ。</p>
+      <div class="timeline" aria-hidden="true">
+        <span class="pt">ことわざ</span><span class="pt">慣用句</span><span class="pt">意味当て</span>
+        <span class="pt">穴埋め</span><span class="pt">逆引き</span>
+      </div>
+    </div>
+
+    <div class="example">
+      <h2>たとえば、こんな問題</h2>
+      <div class="ex-clues">
+        <span>情けは人の為ならず</span><span class="arrow">→</span>
+        <span class="ans">人に親切にすると、巡り巡って自分のためになる</span>
+      </div>
+      <div class="ex-clues" style="margin-top:10px">
+        <span>目から○○が落ちる</span><span class="arrow">→</span>
+        <span class="ans">鱗</span>
+      </div>
+    </div>
+
+    <div class="countrow">
+      <span class="lbl">問題数</span>
+      <div class="seg" id="count-seg" role="group" aria-label="問題数を選ぶ">
+        <button data-count="10" class="on">10問</button>
+        <button data-count="20">20問</button>
+        <button data-count="30">30問</button>
+      </div>
+    </div>
+
+    <div class="modes">
+      <button class="mode main" data-mode="all">
+        <span class="t">全部ミックス<span class="n" id="n-all"></span></span>
+        <span class="d">ことわざと慣用句をまぜて出題。意味当て・穴埋め・逆引きがランダムに出るよ。</span>
+      </button>
+      <button class="mode" data-mode="k">
+        <span class="t">ことわざ<span class="n" id="n-k"></span></span>
+        <span class="d">猿も木から落ちる、情けは人の為ならず…先人の知恵と教訓の言葉。</span>
+      </button>
+      <button class="mode" data-mode="i">
+        <span class="t">慣用句<span class="n" id="n-i"></span></span>
+        <span class="d">頭が上がらない、目から鱗が落ちる…組み合わさって特別な意味になる言葉。</span>
+      </button>
+    </div>
+
+    <button class="listbtn" id="open-list">全ワード一覧を見る（検索つき）</button>
+
+    <div class="howto">
+      <h2>遊び方</h2>
+      <ul>
+        <li>問題は3タイプ。<b>意味当て</b>・<b>穴埋め</b>・<b>逆引き</b>（意味から言葉を当てる）が混ざって出るよ。</li>
+        <li>正解は<b>10点</b>。ヒントを見ると<b>6点</b>になるから、まずはヒントなしで考えてみよう。</li>
+        <li>答え合わせでは<b>意味と使い方の例文</b>が出るよ。間違えた問題は最後にまとめて復習できる。</li>
+        <li>「気が置けない」「情けは人の為ならず」みたいな<b>間違えやすい言葉</b>も入ってるから要注意。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===== QUIZ ===== -->
+  <section id="screen-quiz" hidden>
+    <div class="topbar">
+      <button class="quit" id="quit-btn">やめる</button>
+      <span class="qcount" id="qcount"></span>
+      <span class="score" id="score"></span>
+    </div>
+    <div class="progress"><i id="progress-bar"></i></div>
+    <div class="qcard">
+      <div class="qmeta">
+        <span class="cat" id="q-cat"></span>
+        <span class="cat" id="q-type"></span>
+        <span class="pts" id="q-pts"></span>
+      </div>
+      <p class="qtext serif" id="q-text"></p>
+      <p class="qsub" id="q-sub"></p>
+      <div class="hintbox" id="hint-box" hidden></div>
+      <button class="morebtn" id="hint-btn">ヒントを見る（10点 → 6点）</button>
+      <div class="choices" id="choices"></div>
+    </div>
+    <div class="answer" id="answer-box">
+      <div class="verdict" id="verdict"></div>
+      <div class="ansname serif" id="ans-name"></div>
+      <span class="era" id="ans-cat"></span>
+      <p class="did" id="ans-meaning"></p>
+      <div class="rei"><span class="rl">使い方</span><span id="ans-example"></span></div>
+      <button class="nextbtn" id="next-btn">次の問題へ</button>
+    </div>
+  </section>
+
+  <!-- ===== RESULT ===== -->
+  <section id="screen-result" hidden>
+    <div class="result-hero">
+      <div class="lbl">RESULT</div>
+      <div class="big serif"><span id="r-score"></span><small id="r-max"></small></div>
+      <div class="sub2" id="r-correct"></div>
+      <div class="msg" id="r-msg"></div>
+    </div>
+    <div class="review" id="review"></div>
+    <div class="result-btns">
+      <button class="bigbtn primary" id="retry-wrong" hidden>間違えた問題だけ再挑戦</button>
+      <button class="bigbtn primary" id="again-btn">もう一度やる</button>
+      <button class="bigbtn ghost" id="top-btn">トップへ戻る</button>
+    </div>
+  </section>
+
+  <!-- ===== LIST ===== -->
+  <section id="screen-list" hidden>
+    <div class="listhead">
+      <button class="quit" id="list-back">戻る</button>
+      <h2 class="serif">全ワード一覧</h2>
+    </div>
+    <input class="searchbox" id="search" type="search" placeholder="言葉・意味で検索（例：猿、目、失敗）">
+    <div class="filters" id="filters">
+      <button data-f="all" class="on">全部</button>
+      <button data-f="k">ことわざ</button>
+      <button data-f="i">慣用句</button>
+    </div>
+    <div class="listcount" id="list-count"></div>
+    <div class="wordlist" id="wordlist"></div>
+  </section>
+
+</div>
+<script>
+"use strict";
+/* DATA: [種別 k=ことわざ/i=慣用句, 言葉, 意味, 穴埋めの答え, 例文, 類義グループ(任意)] */
+const DATA=[
+["k","猿も木から落ちる","どんな名人でも、失敗することがある","木","プロの選手でもミスはする。猿も木から落ちるだね。","meijin"],
+["k","弘法にも筆の誤り","その道の達人でも、時には失敗する","筆","先生が計算ミス。弘法にも筆の誤りだね。","meijin"],
+["k","河童の川流れ","泳ぎの達人でも、失敗することがある","川","水泳部のエースが溺れかけた。河童の川流れだ。","meijin"],
+["k","石の上にも三年","辛抱して続ければ、いつか報われる","石","毎日練習して上達した。石の上にも三年だね。","tsuzukeru"],
+["k","継続は力なり","続けること自体が、大きな力になる","力","毎日10分の暗記。継続は力なりだね。","tsuzukeru"],
+["k","七転び八起き","何度失敗しても、くじけず立ち上がること","八","負けても挑戦し続ける。七転び八起きの精神だ。"],
+["k","塵も積もれば山となる","小さなものも、積み重なれば大きくなる","山","1日100円の貯金も、塵も積もれば山となる。","tsuzukeru"],
+["k","千里の道も一歩から","大きなことも、まず一歩から始まる","一歩","受験勉強も千里の道も一歩から。今日から始めよう。"],
+["k","急がば回れ","急ぐときほど、安全で確実な方法を選ぶ方がよい","回れ","急がば回れで、基本から復習した。","aseri"],
+["k","急いては事を仕損じる","焦ってやると、かえって失敗する","仕損じる","急いては事を仕損じるから、落ち着いて解こう。","aseri"],
+["k","善は急げ","良いことは、ためらわずすぐ実行すべきだ","急げ","思いついたら善は急げ。すぐ申し込んだ。","sugu"],
+["k","思い立ったが吉日","何かを始めようと思った日が、始めるのに一番良い日だ","吉日","思い立ったが吉日。今日から日記を始めた。","sugu"],
+["k","鉄は熱いうちに打て","物事は、熱意のあるうちにやるのがよい","鉄","やる気のある今がチャンス。鉄は熱いうちに打てだ。","sugu"],
+["k","時は金なり","時間は、お金と同じくらい大切だ","金","時は金なり。スマホは後回しにしよう。"],
+["k","明日は明日の風が吹く","明日は明日の成り行きに任せればよい","風","明日は明日の風が吹く。今日は寝よう。"],
+["k","備えあれば憂いなし","前もって準備しておけば、心配がない","備え","防災グッズを準備した。備えあれば憂いなし。","sonae"],
+["k","転ばぬ先の杖","失敗しないよう、前もって用心すること","杖","転ばぬ先の杖で、予備の電池を持った。","sonae"],
+["k","石橋を叩いて渡る","用心の上にも用心して、慎重に行動する","石橋","彼は石橋を叩いて渡る性格で、確認を怠らない。","sonae"],
+["k","油断大敵","油断すると、思わぬ失敗を招く","大敵","勝てると思っても油断大敵だ。","yudan"],
+["k","勝って兜の緒を締めよ","成功したときこそ、油断せず引き締めるべきだ","兜","優勝後も練習を続ける。勝って兜の緒を締めよだ。","yudan"],
+["k","覆水盆に返らず","一度してしまったことは、取り返しがつかない","盆","送信してしまった。覆水盆に返らずだ。","torikaeshi"],
+["k","後悔先に立たず","終わったことを、後から悔やんでも仕方がない","後悔","後悔先に立たず。次に生かそう。","torikaeshi"],
+["k","後の祭り","時期が過ぎてからでは、手遅れで役に立たない","祭り","締め切り後の提出は後の祭りだ。","torikaeshi"],
+["k","泣き面に蜂","悪いことが重なって、さらに困ること","蜂","雨で濡れた上に転んだ。泣き面に蜂だ。","kasanaru"],
+["k","弱り目に祟り目","困っているときに、さらに悪いことが重なる","祟り","風邪の上にテスト。弱り目に祟り目だ。","kasanaru"],
+["k","二兎を追う者は一兎をも得ず","欲張って両方狙うと、どちらも得られない","兎","二兎を追う者は一兎をも得ず。一つに絞ろう。","yoku"],
+["k","虻蜂取らず","欲張って二つ狙い、両方とも取り逃がすこと","蜂","あれもこれもで虻蜂取らずになった。","yoku"],
+["k","帯に短し襷に長し","中途半端で、どちらにも役に立たないこと","帯","この道具は帯に短し襷に長しだ。"],
+["k","どんぐりの背比べ","どれも似たようなもので、優劣がつかないこと","どんぐり","みんな同じくらいの点数で、どんぐりの背比べだ。","onaji"],
+["k","目くそ鼻くそを笑う","自分の欠点を棚に上げて、人の欠点を笑うこと","鼻くそ","目くそ鼻くそを笑うような言い合いだ。","onaji"],
+["k","五十歩百歩","少しの違いはあっても、本質は同じであること","百歩","どっちの案も五十歩百歩だ。","onaji"],
+["k","井の中の蛙大海を知らず","狭い世界しか知らず、広い世界を知らないこと","蛙","井の中の蛙大海を知らずにならないよう、外の世界も見よう。"],
+["k","木を見て森を見ず","細かいことに気を取られ、全体が見えていないこと","森","木を見て森を見ずにならないよう、全体を考えよう。","shiya"],
+["k","仏の顔も三度","どんなに優しい人でも、何度もされると怒る","仏","仏の顔も三度。もう許さないよ。"],
+["k","出る杭は打たれる","目立つ人は、人から妬まれたり批判されたりする","杭","出る杭は打たれるというけど、負けないで。"],
+["k","能ある鷹は爪を隠す","本当に実力のある人は、それをひけらかさない","鷹","普段は静かだが実力者。能ある鷹は爪を隠すだ。","kenkyo"],
+["k","実るほど頭を垂れる稲穂かな","立派な人ほど、謙虚な態度をとる","稲穂","実るほど頭を垂れる稲穂かな。見習いたい。","kenkyo"],
+["k","悪事千里を走る","悪い評判は、あっという間に広まる","千里","悪事千里を走るから、悪いことはできないね。"],
+["k","嘘も方便","場合によっては、嘘が役に立つこともある","方便","相手を傷つけないための嘘も方便だ。"],
+["k","正直の頭に神宿る","正直な人には、神様の助けがある","神","正直の頭に神宿る。素直に謝ろう。"],
+["k","情けは人の為ならず","人に親切にすると、巡り巡って自分のためになる","情け","情けは人の為ならず。困った人を助けよう。"],
+["k","親しき仲にも礼儀あり","親しい間柄でも、礼儀を忘れてはいけない","礼儀","親しき仲にも礼儀ありだよ。"],
+["k","渡る世間に鬼はなし","世の中には、情け深い人が必ずいる","鬼","渡る世間に鬼はなし。助けてもらえた。"],
+["k","類は友を呼ぶ","似た者同士は、自然と集まる","類","音楽好きが集まる。類は友を呼ぶだね。"],
+["k","朱に交われば赤くなる","人は、周りの環境や交わる人に影響される","朱","朱に交われば赤くなる。友達選びは大事だ。"],
+["k","門前の小僧習わぬ経を読む","いつも見聞きしていれば、自然と覚える","経","門前の小僧習わぬ経を読むで、歌詞を覚えた。"],
+["k","習うより慣れよ","教わるより、実際にやって慣れる方が身につく","慣れ","習うより慣れよで、まずやってみよう。"],
+["k","好きこそ物の上手なれ","好きなことは、熱心にやるので上達する","上手","好きこそ物の上手なれ。絵がどんどん上手くなる。"],
+["k","下手の横好き","下手なのに、そのことが大好きなこと","横好き","下手の横好きで、毎日カラオケに行く。"],
+["k","釈迦に説法","よく知っている人に、教えるようなことを言うこと","釈迦","プロにコツを語るなんて釈迦に説法だ。"],
+["k","馬の耳に念仏","いくら言っても、まったく効果がないこと","念仏","注意しても馬の耳に念仏だ。","mukou"],
+["k","猫に小判","価値の分からない人に貴重なものを与えても無駄なこと","小判","高級な辞書も使わなければ猫に小判だ。","mukou"],
+["k","豚に真珠","価値の分からないものを与えても無駄なこと","真珠","豚に真珠にならないよう、使いこなそう。","mukou"],
+["k","暖簾に腕押し","手応えがなく、張り合いがないこと","暖簾","議論しても暖簾に腕押しだ。","mukou"],
+["k","糠に釘","いくら働きかけても、まったく効き目がないこと","釘","説得しても糠に釘だった。","mukou"],
+["k","二階から目薬","遠回りで、効果がほとんどないこと","目薬","二階から目薬のようなやり方だ。","mukou"],
+["k","柳に風","相手の攻撃を、柔らかく受け流すこと","柳","批判を柳に風と受け流した。"],
+["k","花より団子","見た目の美しさより、実用的なものを選ぶこと","団子","花より団子で、見た目より味だね。"],
+["k","餅は餅屋","物事は、それぞれの専門家に任せるのが一番だ","餅屋","修理は餅は餅屋で、業者に頼もう。","senmon"],
+["k","蛇の道は蛇","その道のことは、その道の専門家がよく知っている","蛇","蛇の道は蛇。詳しい人に聞こう。","senmon"],
+["k","亀の甲より年の功","長年の経験は、知識よりも役に立つ","亀","亀の甲より年の功で、おばあちゃんの知恵が役立った。"],
+["k","老いては子に従え","年を取ったら、子どもの意見に従うのがよい","子","老いては子に従えというし、任せるよ。"],
+["k","親の心子知らず","親の深い愛情を、子はなかなか理解しない","親","親の心子知らずで、うるさいと思ってしまう。"],
+["k","かわいい子には旅をさせよ","かわいい子ほど、苦労を経験させるべきだ","旅","かわいい子には旅をさせよで、留学に行かせた。"],
+["k","氏より育ち","家柄よりも、育った環境や教育が大切だ","育ち","氏より育ちというように、環境が人を作る。"],
+["k","蛙の子は蛙","子は親に似るものである","蛙","音楽好きな親子。蛙の子は蛙だね。","oyako"],
+["k","鳶が鷹を生む","平凡な親から、優れた子が生まれること","鷹","鳶が鷹を生むで、彼は全国大会に出場した。","oyako"],
+["k","瓜の蔓に茄子はならぬ","平凡な親から、非凡な子は生まれにくい","茄子","瓜の蔓に茄子はならぬというけど、努力次第だ。","oyako"],
+["k","隣の芝生は青い","他人のものは、自分のものより良く見える","芝生","隣の芝生は青いけど、自分の良さもある。","tonari"],
+["k","隣の花は赤い","他人のものは、実際より良く見えるものだ","花","隣の花は赤い。比べすぎないようにしよう。","tonari"],
+["k","人の振り見て我が振り直せ","他人の行動を見て、自分の行動を反省すべきだ","振り","人の振り見て我が振り直せだね。"],
+["k","人の噂も七十五日","世間の噂は、長くは続かず忘れ去られる","七十五日","人の噂も七十五日。気にしすぎないで。"],
+["k","口は災いの元","不用意な発言が、災いを招くことがある","災い","口は災いの元。発言には気をつけよう。","kuchi"],
+["k","言わぬが花","言わない方が、かえって良い場合がある","花","言わぬが花で、余計なことは言わなかった。","kuchi"],
+["k","沈黙は金","黙っていることは、話すことより価値がある","金","沈黙は金。静かに見守ろう。","kuchi"],
+["k","壁に耳あり障子に目あり","秘密の話は、どこで誰に聞かれているか分からない","障子","壁に耳あり障子に目あり。小声で話そう。"],
+["k","火のない所に煙は立たぬ","噂が立つからには、何か原因があるはずだ","煙","火のない所に煙は立たぬというし、何かあったのかも。"],
+["k","噂をすれば影","噂をしていると、その本人が現れること","影","噂をすれば影だね、ちょうど来たよ。"],
+["k","灯台下暗し","身近なことは、かえって気づきにくい","灯台","探し物が机の上にあった。灯台下暗しだ。"],
+["k","紺屋の白袴","他人のためには尽くすが、自分のことは後回しになること","白袴","美容師なのに髪がボサボサ。紺屋の白袴だ。","jibun"],
+["k","医者の不養生","人に健康を説く医者が、自分は不健康な生活をすること","医者","医者の不養生で、先生が寝不足だ。","jibun"],
+["k","旅の恥は掻き捨て","旅先では、恥ずかしいことも平気でできる","恥","旅の恥は掻き捨てで、思い切って歌った。"],
+["k","郷に入っては郷に従え","その土地の習慣ややり方に従うべきだ","郷","郷に入っては郷に従えで、現地のマナーを守った。"],
+["k","住めば都","どんな場所でも、住み慣れれば住みよくなる","都","最初は不便だったけど住めば都だね。"],
+["k","魚心あれば水心","相手が好意を示せば、こちらも好意で応じる","魚","魚心あれば水心。優しくすれば優しくされる。"],
+["k","持ちつ持たれつ","互いに助け合い、支え合う関係","持たれつ","持ちつ持たれつの関係でいこう。"],
+["k","袖振り合うも多生の縁","ほんの少しの出会いも、前世からの縁である","袖","袖振り合うも多生の縁だね。"],
+["k","雨降って地固まる","悪い出来事の後は、かえって物事が良くなる","地","喧嘩の後、仲良くなった。雨降って地固まるだ。"],
+["k","明けない夜はない","苦しい時期も、いつか必ず終わる","夜","明けない夜はない。もう少し頑張ろう。","kurushii"],
+["k","苦あれば楽あり","苦しいことの後には、楽しいことがある","楽","苦あれば楽ありだよ。","kurushii"],
+["k","冬来たりなば春遠からじ","つらい時期の後には、良い時期が近づいている","春","冬来たりなば春遠からじだよ。","kurushii"],
+["k","笑う門には福来る","いつも笑顔でいる家には、幸せがやってくる","福","笑う門には福来る。笑顔でいよう。"],
+["k","鬼の目にも涙","冷酷な人でも、時には情けを見せる","涙","鬼の目にも涙で、厳しい先生が泣いた。"],
+["k","鬼に金棒","強いものが、さらに強くなること","金棒","彼に新しい道具は鬼に金棒だ。"],
+["k","棚から牡丹餅","思いがけない幸運が、転がり込んでくること","牡丹餅","棚から牡丹餅で、臨時収入があった。","kouun"],
+["k","濡れ手で粟","苦労せずに、大きな利益を得ること","粟","濡れ手で粟の大もうけだ。","rieki"],
+["k","海老で鯛を釣る","小さな元手で、大きな利益を得ること","鯛","海老で鯛を釣るような得をした。","rieki"],
+["k","捕らぬ狸の皮算用","手に入るかどうか分からないものを当てにして計画すること","狸","捕らぬ狸の皮算用にならないよう注意しよう。","ate"],
+["k","絵に描いた餅","計画や理想だけで、実際には役に立たないこと","餅","絵に描いた餅にならないよう、実行しよう。","ate"],
+["k","骨折り損のくたびれ儲け","苦労したのに、得るものが何もないこと","骨折り","骨折り損のくたびれ儲けだった。"],
+["k","犬も歩けば棒に当たる","何か行動すれば、思いがけない幸運や災難に遭う","棒","犬も歩けば棒に当たる。外出したら有名人に会った。"],
+["k","残り物には福がある","残ったものの中に、良いものがあることもある","福","残り物には福がある。最後の一個が当たりだった。"],
+["k","早起きは三文の徳","早起きすると、少し得をすることがある","三文","早起きは三文の徳で、朝の時間を有効に使えた。"],
+["k","寝る子は育つ","よく寝る子は、元気に育つ","子","寝る子は育つ。早く寝よう。"],
+["k","腹八分目に医者いらず","食べ過ぎなければ、健康でいられる","八分目","腹八分目に医者いらずだよ。"],
+["k","百聞は一見にしかず","何度も聞くより、一度見る方が確かだ","一見","百聞は一見にしかず。実際に行ってみよう。","jissai"],
+["k","論より証拠","議論するより、証拠を示す方が確かだ","証拠","論より証拠。データを見せて。","jissai"],
+["k","案ずるより産むが易し","心配するより、やってみれば意外と簡単だ","産む","案ずるより産むが易しで、思ったより簡単だった。"],
+["k","学問に王道なし","学問を身につけるのに、近道はない","王道","学問に王道なし。コツコツやろう。"],
+["k","読書百遍意自ずから通ず","何度も繰り返し読めば、意味が自然と分かってくる","百遍","読書百遍意自ずから通ず。もう一度読もう。"],
+["k","失敗は成功のもと","失敗を反省すれば、成功につながる","成功","失敗は成功のもと。次に生かそう。"],
+["k","転んでもただでは起きない","失敗しても、何か得てから立ち上がること","ただ","転んでもただでは起きない精神だ。"],
+["k","雨垂れ石を穿つ","小さな努力も、続ければ大きな成果になる","石","雨垂れ石を穿つ。毎日続ければ力になる。","tsuzukeru"],
+["k","泣く子と地頭には勝てぬ","理不尽な相手には、逆らっても勝てない","地頭","泣く子と地頭には勝てぬだね。"],
+["k","触らぬ神に祟りなし","関わらなければ、災いを受けることもない","神","触らぬ神に祟りなしで、近づかないでおこう。","kakawaranai"],
+["k","君子危うきに近寄らず","立派な人は、危険な場所や事には近づかない","君子","君子危うきに近寄らずだよ。","kakawaranai"],
+["k","知らぬが仏","知らない方が、かえって心穏やかでいられる","仏","知らぬが仏で、聞かない方が良かった。"],
+["k","虎の威を借る狐","他人の権力を借りて、威張ること","狐","虎の威を借る狐のような態度だ。"],
+["k","水と油","性質が正反対で、決して合わないこと","油","あの二人は水と油だ。"],
+["k","月とすっぽん","比べものにならないほど、大きな差があること","すっぽん","月とすっぽんの差がある。","sa"],
+["k","雲泥の差","天と地ほどの、大きな違いがあること","雲泥","雲泥の差だね。","sa"],
+["k","瓜二つ","顔立ちがそっくりなこと","瓜","姉妹は瓜二つだ。"],
+["k","一つ穴の狢","一見関係なさそうでも、実は同類であること","狢","あの二人は一つ穴の狢だ。"],
+["k","果報は寝て待て","幸運は、焦らず待っていればやってくる","果報","果報は寝て待て。焦らず待とう。","matsu"],
+["k","待てば海路の日和あり","辛抱して待てば、良い機会がやってくる","海路","待てば海路の日和ありだよ。","matsu"],
+["k","桃栗三年柿八年","物事が実るまでには、それなりの年月がかかる","柿","桃栗三年柿八年。焦らず育てよう。"],
+["k","枯れ木も山の賑わい","つまらないものでも、ないよりはましだ","枯れ木","枯れ木も山の賑わいで、参加することに意味がある。"],
+["k","腐っても鯛","立派なものは、衰えてもそれなりの価値がある","鯛","腐っても鯛で、元プロはやはり上手い。"],
+["k","寄らば大樹の陰","頼るなら、力のある大きなものがよい","大樹","寄らば大樹の陰で、大企業に就職した。"],
+["k","船頭多くして船山に上る","指図する人が多すぎると、物事がうまくいかない","船頭","船頭多くして船山に上る状態だ。"],
+["k","三人寄れば文殊の知恵","平凡な人でも、三人集まれば良い知恵が出る","文殊","三人寄れば文殊の知恵。みんなで考えよう。"],
+["k","弘法筆を選ばず","名人は、道具の良し悪しに左右されない","筆","弘法筆を選ばずで、道具のせいにしない。"],
+["k","器用貧乏","器用なため、あれこれ手を出して大成しないこと","貧乏","器用貧乏にならないよう、絞ろう。","kiyou"],
+["k","多芸は無芸","多くの芸を身につけようとすると、どれも中途半端になる","多芸","多芸は無芸にならないよう注意しよう。","kiyou"],
+["k","対岸の火事","自分には関係のない出来事として、傍観すること","火事","対岸の火事だと思わず、考えよう。"],
+["k","火中の栗を拾う","他人のために、危険を冒すこと","栗","火中の栗を拾うような役回りだ。"],
+["k","漁夫の利","争っている者同士のすきに、第三者が利益を得ること","漁夫","漁夫の利で、優勝が転がり込んだ。"],
+["k","夫婦喧嘩は犬も食わない","他人の夫婦喧嘩には、関わらない方がよい","犬","夫婦喧嘩は犬も食わないだよ。"],
+["k","喧嘩両成敗","喧嘩は、どちらにも非があるとして両方を罰すること","両成敗","喧嘩両成敗で、二人とも謝った。"],
+["k","売り言葉に買い言葉","相手の言葉に腹を立て、言い返して喧嘩になること","買い言葉","売り言葉に買い言葉で、言い合いになった。"],
+["k","目には目を歯には歯を","受けた害には、同じだけの報復をするという考え方","歯","目には目を歯には歯をという考え方もある。"],
+["k","毒を以て毒を制す","悪を、別の悪の力で抑えること","毒","毒を以て毒を制す作戦だ。"],
+["k","敵に塩を送る","敵が困っているときに、助けを与えること","塩","敵に塩を送るような立派な行為だ。"],
+["k","金の切れ目が縁の切れ目","お金がなくなると、人との縁も切れてしまう","縁","金の切れ目が縁の切れ目とは悲しいね。"],
+["k","地獄の沙汰も金次第","お金さえあれば、どんなことでもできる","沙汰","地獄の沙汰も金次第という世の中だ。"],
+["k","金持ち喧嘩せず","裕福な人は、心に余裕があり喧嘩をしない","金持ち","金持ち喧嘩せずだね。"],
+["k","安物買いの銭失い","安い物を買うと、品質が悪く結局損をする","銭","安物買いの銭失いだった。"],
+["k","ただより高いものはない","無料のものほど、後で高くつくことがある","ただ","ただより高いものはないよ。"],
+["k","損して得取れ","一時的に損をしても、後で大きな得を得るべきだ","得","損して得取れで、値下げして客を増やした。"],
+["k","先んずれば人を制す","先に行動すれば、相手より有利に立てる","先んずれば","先んずれば人を制す。早めに動こう。"],
+["k","乗りかかった船","始めてしまった以上、最後までやるしかないこと","船","乗りかかった船だ。最後までやろう。"],
+["k","当たって砕けろ","失敗を恐れず、思い切ってやってみよ","砕けろ","当たって砕けろで、告白した。"],
+["k","駄目で元々","失敗しても、もとの状態に戻るだけだ","元々","駄目で元々。応募してみよう。"],
+["k","終わりよければすべてよし","最後が良ければ、途中のことは問題にならない","終わり","終わりよければすべてよしだね。"],
+["k","初心忘るべからず","始めたときの気持ちを、忘れてはいけない","初心","初心忘るべからずで、基本を大切にしよう。"],
+["k","喉元過ぎれば熱さ忘れる","苦しいことも、過ぎてしまえば忘れてしまう","喉元","喉元過ぎれば熱さ忘れるだね。"],
+["k","暑さ寒さも彼岸まで","暑さや寒さも、彼岸の頃には和らぐ","彼岸","暑さ寒さも彼岸まで。もう少しの辛抱だ。"],
+["k","月に叢雲花に風","良いことには、邪魔が入りやすいものだ","叢雲","月に叢雲花に風で、邪魔が入った。"],
+["k","盛者必衰","勢いのある者も、いつか必ず衰える","盛者","盛者必衰の理だね。"],
+["k","口八丁手八丁","話も上手で、仕事も上手なこと","手八丁","口八丁手八丁の人だ。"],
+["k","身から出た錆","自分の行いの結果として、苦しむこと","錆","身から出た錆だね。反省しよう。"],
+["k","蒔かぬ種は生えぬ","努力しなければ、結果は得られない","種","蒔かぬ種は生えぬ。まず行動しよう。"],
+["k","長い物には巻かれろ","力のある者には、逆らわず従う方がよい","長い物","長い物には巻かれろというけど…。"],
+["k","青は藍より出でて藍より青し","弟子が師匠を超えて立派になること","藍","青は藍より出でて藍より青しだね。"],
+["k","若い時の苦労は買ってでもせよ","若いうちの苦労は、将来の役に立つ","苦労","若い時の苦労は買ってでもせよだよ。"],
+["k","怪我の功名","失敗や偶然から、思いがけない良い結果が出ること","功名","怪我の功名で、新しい発見があった。"],
+["k","禍を転じて福となす","悪い出来事を、良いことに変えること","禍","禍を転じて福となすことができた。"],
+["k","人間万事塞翁が馬","人生の幸不幸は、予測できないものだ","塞翁","人間万事塞翁が馬だね。"],
+["k","運も実力のうち","運の良さも、その人の実力の一部だ","運","運も実力のうちだよ。"],
+["k","一寸先は闇","将来のことは、誰にも分からない","闇","一寸先は闇だから、備えよう。"],
+["k","一寸の虫にも五分の魂","小さく弱い者にも、それなりの意地や考えがある","虫","一寸の虫にも五分の魂だ。"],
+["k","短気は損気","短気で怒ると、自分が損をする","損気","短気は損気。落ち着こう。"],
+["k","怒りは敵と思え","怒りの感情は、自分を害する敵だと思え","敵","怒りは敵と思えだね。"],
+["k","犬の遠吠え","陰で威張ったり、悪口を言ったりすること","遠吠え","犬の遠吠えだと思って聞き流そう。"],
+["k","どこの馬の骨","素性の分からない、どこの誰かも知れない人","馬","どこの馬の骨とも分からない人だ。"],
+["k","鹿を追う者は山を見ず","一つのことに夢中になると、周りが見えなくなる","鹿","鹿を追う者は山を見ずだね。","shiya"],
+["k","会うは別れの始め","出会いがあれば、いつか別れもやってくる","別れ","会うは別れの始めだね。"],
+["k","来る者は拒まず去る者は追わず","来る人は受け入れ、去る人は引き止めない","拒まず","来る者は拒まず去る者は追わずの姿勢だ。"],
+["k","衣食足りて礼節を知る","生活が豊かになって初めて、礼儀を重んじる余裕が生まれる","礼節","衣食足りて礼節を知るという。"],
+["k","腹が減っては戦ができぬ","お腹が空いていては、力を発揮できない","戦","腹が減っては戦ができぬ。まず食べよう。"],
+["i","頭が上がらない","相手に引け目があり、対等に振る舞えない","頭","世話になった人には頭が上がらない。"],
+["i","頭を抱える","困った問題に悩む","頭","難しい問題に頭を抱える日々だ。"],
+["i","頭が切れる","頭の回転が速く、賢い","頭","彼は頭が切れる人だ。"],
+["i","頭が固い","考え方が柔軟でなく、融通が利かない","頭","頭が固いので、なかなか意見を変えない。"],
+["i","頭を冷やす","興奮を静めて、落ち着いて考える","頭","一度、頭を冷やす時間が必要だ。"],
+["i","頭に来る","腹が立つ、怒る","頭","失礼な言葉に頭に来る。"],
+["i","頭が下がる","感心して、尊敬の気持ちになる","頭","努力する姿に頭が下がる。"],
+["i","顔が広い","知り合いが多く、交際範囲が広い","顔","彼は顔が広いので、どこへ行っても知り合いがいる。"],
+["i","顔に泥を塗る","恥をかかせて、名誉を傷つける","泥","親の顔に泥を塗るようなことはしない。"],
+["i","顔色をうかがう","相手の機嫌や気持ちを推し量る","顔色","上司の顔色をうかがう日々だ。"],
+["i","目が高い","良いものを見分ける力がある","目","目が高い人で、良い品を選ぶ。","mikime"],
+["i","目が肥えている","良いものを見慣れていて、見分ける力がある","目","目が肥えているので、偽物を見抜く。","mikime"],
+["i","目を丸くする","驚いて目を大きく開く","目","意外な知らせに目を丸くする。"],
+["i","目が回る","忙しくて、めまいがするほどだ","目","忙しさで目が回る一日だった。"],
+["i","目を配る","周りに注意を向ける","目","全体に目を配ることが大切だ。","chui"],
+["i","目を光らせる","注意深く監視する","目","不正がないか目を光らせる。","chui"],
+["i","目に余る","ひどすぎて、見過ごせない","目","目に余る態度を注意した。"],
+["i","目と鼻の先","すぐ近く、目と鼻ほどの距離","鼻","駅は目と鼻の先だ。"],
+["i","目から鱗が落ちる","今まで分からなかったことが、急に分かるようになる","鱗","説明を聞いて目から鱗が落ちる思いだった。"],
+["i","目を盗む","人の見ていないすきに、こっそり行う","目","先生の目を盗むように、お菓子を食べた。"],
+["i","目が点になる","驚きやあきれで、言葉を失う","点","予想外の結果に目が点になる。"],
+["i","耳が痛い","自分の弱点を指摘されて、聞くのがつらい","耳","耳が痛い話だが、その通りだ。"],
+["i","耳を貸す","人の話を聞いてあげる","耳","相談に耳を貸す優しさがある。"],
+["i","耳が早い","情報やうわさを、すぐに知る","耳","彼は耳が早いので、ニュースをすぐ知っている。"],
+["i","耳にタコができる","同じ話を何度も聞かされて、聞き飽きる","タコ","耳にタコができるほど注意された。"],
+["i","耳を澄ます","静かにして、よく聞こうとする","耳","鳥の声に耳を澄ます。"],
+["i","口が堅い","秘密を守り、めったに話さない","口","彼は口が堅いので安心だ。","kuchiseikaku"],
+["i","口が軽い","秘密をすぐ話してしまう","口","口が軽い人に話すと広まる。","kuchiseikaku"],
+["i","口を割る","隠していたことを、ついに話す","口","犯人がついに口を割る。"],
+["i","口を挟む","他人の話の途中で、割り込んで話す","口","話の途中で口を挟むのはやめよう。"],
+["i","口裏を合わせる","前もって話の内容を合わせておく","口裏","二人で口裏を合わせる必要がある。"],
+["i","口を酸っぱくして言う","何度も繰り返し注意する","酸っぱく","口を酸っぱくして言うのに、忘れてしまう。"],
+["i","鼻が高い","得意で、誇らしい気持ちだ","鼻","息子の合格に鼻が高い。"],
+["i","鼻につく","嫌な感じがして、うんざりする","鼻","自慢話が鼻につく。"],
+["i","鼻で笑う","相手をばかにして、冷たく笑う","鼻","提案を鼻で笑うような態度だ。"],
+["i","鼻を明かす","相手の意表を突いて、驚かせる","鼻","ライバルの鼻を明かす作戦だ。"],
+["i","鼻が利く","物事の気配や利益に、敏感に気づく","鼻","もうけ話に鼻が利く。"],
+["i","手を焼く","扱いに困って、苦労する","手","いたずらっ子に手を焼く日々だ。"],
+["i","手を抜く","仕事をいい加減にして、力を惜しむ","手","手を抜くことなく、丁寧にやろう。"],
+["i","手を打つ","対策を講じる","手","問題が起きる前に手を打つ。"],
+["i","手を貸す","手伝う、助ける","手","引っ越しに手を貸す約束をした。"],
+["i","手に汗握る","緊張して、はらはらしながら見守る","汗","手に汗握る試合だった。"],
+["i","手も足も出ない","どうすることもできない","足","難しすぎて手も足も出ない。","dekinai"],
+["i","手をこまねく","何もできずに、見ているだけだ","手","対策がなく、手をこまねくしかなかった。","dekinai"],
+["i","手に負えない","自分の力では扱いきれない","手","手に負えない仕事量だ。","dekinai"],
+["i","手を染める","その仕事や分野に、関わり始める","手","悪いことに手を染めるな。"],
+["i","手を引く","関わりをやめて、退く","手","事業から手を引くことにした。"],
+["i","足を引っ張る","他人の邪魔をして、足手まといになる","足","チームの足を引っ張ることは避けよう。"],
+["i","足が棒になる","長く立ったり歩いたりして、足が疲れて固くなる","棒","一日中歩いて足が棒になる。"],
+["i","足を洗う","悪い生活や仕事から、きっぱり離れる","足","悪の道から足を洗う決意をした。"],
+["i","足が出る","予算を超えて、赤字になる","足","旅行で足が出ることがある。"],
+["i","足を運ぶ","わざわざその場所へ行く","足","会場まで足を運ぶ。"],
+["i","足が地につかない","落ち着かず、不安定な様子だ","地","緊張して足が地につかない。"],
+["i","足元を見る","相手の弱みにつけ込んで、利益を得る","足元","足元を見るような商売だ。"],
+["i","足をすくう","相手のすきを突いて、失敗させる","足","ライバルの足をすくうような行為だ。"],
+["i","腹が立つ","怒りの気持ちが起こる","腹","失礼な態度に腹が立つ。"],
+["i","腹を割る","本心を隠さず、率直に話す","腹","腹を割る話し合いが必要だ。"],
+["i","腹が黒い","心の中に、悪い考えを持っている","腹","腹が黒い人には気をつけよう。","harakuro"],
+["i","腹を決める","覚悟を決めて、決心する","腹","腹を決める時が来た。"],
+["i","腹に一物","心の中に、別の考えやたくらみを持っている","一物","腹に一物あるような笑顔だ。","harakuro"],
+["i","腹が据わる","度胸があり、落ち着いている","腹","腹が据わる態度だ。"],
+["i","腹を抱える","大笑いする","腹","腹を抱えるほど笑った。"],
+["i","胸が騒ぐ","不安や期待で、落ち着かない","胸","結果発表を前に胸が騒ぐ。"],
+["i","胸を張る","自信を持って、堂々としている","胸","胸を張る姿が立派だ。"],
+["i","胸に刻む","心に深く覚え込む","胸","教訓を胸に刻む。"],
+["i","心を鬼にする","情けを捨てて、厳しくする","鬼","心を鬼にする場面もある。"],
+["i","心が躍る","うれしくて、わくわくする","心","旅行を前に心が躍る。"],
+["i","肩を持つ","味方をして、かばう","肩","友達の肩を持つ発言だ。"],
+["i","肩の荷が下りる","重い責任から解放されて、ほっとする","荷","仕事が終わり、肩の荷が下りる。"],
+["i","肩身が狭い","立場が弱く、引け目を感じる","肩身","失敗続きで肩身が狭い。"],
+["i","肩を並べる","同等の立場や実力になる","肩","先輩と肩を並べる実力だ。"],
+["i","腕を磨く","技術を高めるために、練習する","腕","毎日腕を磨く努力をしている。"],
+["i","腕に覚えがある","自分の技術に自信がある","腕","料理には腕に覚えがある。"],
+["i","腕が鳴る","腕前を発揮したくて、うずうずする","腕","試合を前に腕が鳴る。"],
+["i","首を長くして待つ","今か今かと、待ち遠しく思う","首","返事を首を長くして待つ。"],
+["i","首が回らない","借金などで、経済的に苦しい","首","借金で首が回らない。"],
+["i","首をかしげる","疑問に思って、不思議がる","首","説明に首をかしげる。"],
+["i","首を突っ込む","関係のないことに、関わりを持つ","首","他人の問題に首を突っ込むな。"],
+["i","首を縦に振る","承知して、うなずく","縦","提案に首を縦に振る。"],
+["i","喉から手が出る","欲しくてたまらない","喉","喉から手が出るほど欲しい。"],
+["i","舌を巻く","相手の立派さに、感心して言葉を失う","舌","彼の技術に舌を巻く。"],
+["i","歯が立たない","相手が強すぎて、太刀打ちできない","歯","難問に歯が立たない。"],
+["i","歯に衣着せぬ","遠慮なく、率直に言う","衣","歯に衣着せぬ物言いだ。"],
+["i","歯を食いしばる","苦しさに耐える","歯","歯を食いしばる思いで頑張った。"],
+["i","顎が落ちる","驚きのあまり、口が開いてしまう","顎","値段を見て顎が落ちる思いだった。"],
+["i","尻が重い","なかなか行動を起こさない","尻","尻が重いので、なかなか出かけない。"],
+["i","尻に火がつく","期限が迫って、慌てる","火","締め切りが迫り、尻に火がつく。"],
+["i","尻を叩く","相手を励まして、行動を促す","尻","尻を叩くように勉強させる。"],
+["i","尻尾を出す","隠していた正体や本性が現れる","尻尾","ついに尻尾を出す時が来た。"],
+["i","骨が折れる","大変な苦労をする","骨","引っ越しは骨が折れる。"],
+["i","骨身に染みる","深く心に感じる、身にしみる","骨身","寒さが骨身に染みる。"],
+["i","血の気が引く","驚きや恐怖で、顔色が青くなる","血","怖い話に血の気が引く。"],
+["i","血眼になる","夢中になって、必死に探したり求めたりする","血眼","血眼になるほど探し回った。"],
+["i","涙をのむ","悔しさをこらえて、あきらめる","涙","涙をのむ思いで出場を辞退した。"],
+["i","息をのむ","驚きや緊張で、息を止める","息","息をのむように見守った。"],
+["i","息が合う","互いの気持ちや調子が、ぴったり合う","息","息が合う演奏だ。"],
+["i","息を吹き返す","弱っていたものが、再び元気になる","息","チームが息を吹き返す。"],
+["i","影が薄い","存在感があまりない","影","彼は影が薄い存在だ。"],
+["i","影も形もない","姿がまったく見当たらない","影","探しても影も形もない。"],
+["i","気が置けない","遠慮する必要がなく、気楽に付き合える","気","気が置けない友達と旅行した。"],
+["i","気が利く","細かいところまで配慮が行き届いている","気","気が利く対応に感心した。"],
+["i","気が重い","心配や負担で、気持ちが沈む","気","明日の発表が気が重い。"],
+["i","気を取り直す","落ち込んだ気持ちを、改めて前向きにする","気","気を取り直すことが大切だ。"],
+["i","気が遠くなる","あまりの大きさや長さに、ぼうっとする","気","気が遠くなるような作業量だ。"],
+["i","気を配る","注意して、配慮する","気","周りに気を配る行動が大切だ。"],
+["i","気が散る","注意がそれて、集中できない","気","騒がしくて気が散る。"],
+["i","気が済む","満足して、気持ちが収まる","気","気が済むまで練習した。"],
+["i","気が早い","せっかちで、早めに行動したがる","気","気が早い彼は、もう準備を終えた。"],
+["i","気が短い","すぐに怒る、せっかちだ","気","気が短いので、待つのが苦手だ。"],
+["i","気が長い","忍耐強く、のんびりしている","気","気が長い人で、決して急がない。"],
+["i","気が小さい","小心で、びくびくしやすい","気","気が小さいので、人前で話せない。"],
+["i","気が大きい","度量が大きく、細かいことを気にしない","気","気が大きい人で、多少のことは許してくれる。"],
+["i","気が気でない","心配で、落ち着いていられない","気","結果が気になって気が気でない。"],
+["i","油を売る","仕事の途中で、無駄話をして時間を潰す","油","油を売る暇はない。"],
+["i","火に油を注ぐ","悪い状態を、さらに悪くする","油","余計な一言が火に油を注ぐ。"],
+["i","火花を散らす","激しく争ったり、競い合ったりする","火花","ライバル同士が火花を散らす。"],
+["i","火の車","経済的に、非常に苦しい状態だ","火","家計は火の車だ。"],
+["i","火を見るより明らか","疑う余地がないほど、はっきりしている","火","犯人が誰かは火を見るより明らかだ。"],
+["i","水に流す","過去のことを、なかったことにする","水","けんかのことは水に流すことにした。"],
+["i","水を差す","うまくいっていることに、邪魔を入れる","水","楽しい雰囲気に水を差す発言だ。"],
+["i","水が合わない","環境や考え方が合わず、なじめない","水","この職場は水が合わない。"],
+["i","水入らず","他人を入れず、身内だけで集まること","水","家族水入らずで食事をした。"],
+["i","氷山の一角","表に見えているのは、全体のほんの一部だ","氷山","これは問題の氷山の一角だ。"],
+["i","雲を掴む","漠然としていて、とらえどころがない","雲","雲を掴むような話だ。"],
+["i","風の噂","どこからともなく聞こえてくる噂","風","風の噂で聞いた話だ。"],
+["i","風当たりが強い","批判や反対が、厳しい","風","新制度への風当たりが強い。"],
+["i","話に花が咲く","会話が盛り上がって、楽しくなる","花","久しぶりの再会で話に花が咲く。"],
+["i","花を持たせる","相手に名誉や手柄を譲る","花","後輩に花を持たせる配慮をした。"],
+["i","実を結ぶ","努力が成果となって現れる","実","努力が実を結ぶ日が来た。"],
+["i","根も葉もない","まったく根拠がない","根","根も葉もない噂を流すな。"],
+["i","道草を食う","途中で寄り道をして、時間を潰す","道草","帰りに道草を食うことがある。"],
+["i","峠を越える","一番苦しい時期を過ぎる","峠","病気の峠を越える。"],
+["i","山場を迎える","物事の最も重要な場面になる","山場","試合は山場を迎える。"],
+["i","海千山千","経験が豊富で、悪賢いこと","海","海千山千の相手には注意しよう。"],
+["i","橋渡しをする","二つのものの間を取り持つ","橋","両校の橋渡しをする役目だ。"],
+["i","舵を取る","物事の方向を決めて、導く","舵","チームの舵を取るリーダーだ。"],
+["i","波に乗る","調子が良く、勢いがある","波","連勝して波に乗る。"],
+["i","波風が立つ","争いやもめ事が起こる","波風","家庭に波風が立つ。"],
+["i","潮時","物事を行うのに、ちょうど良い時期","潮","引退の潮時だと思う。"],
+["i","泡を食う","慌てふためく","泡","突然の知らせに泡を食う。"],
+["i","泥をかぶる","他人の失敗の責任を、引き受ける","泥","部下のミスで泥をかぶる。"],
+["i","泥沼にはまる","抜け出せない、悪い状態に陥る","泥沼","議論が泥沼にはまる。"],
+["i","玉に瑕","ほぼ完璧だが、少しだけ欠点がある","瑕","玉に瑕の出来栄えだ。"],
+["i","金に糸目をつけない","お金を惜しまず、ふんだんに使う","糸目","金に糸目をつけない買い物だ。"],
+["i","釘を刺す","念を押して、注意しておく","釘","遅刻しないよう釘を刺す。"],
+["i","針のむしろ","居心地が悪く、落ち着かない場所","針","針のむしろに座るような気持ちだ。"],
+["i","糸口をつかむ","解決の手がかりを見つける","糸口","事件解決の糸口をつかむ。"],
+["i","錦を飾る","故郷に、立派になって帰る","錦","優勝して錦を飾る。"],
+["i","袋のねずみ","逃げ場がなく、捕まるしかない状態","ねずみ","犯人は袋のねずみだ。"],
+["i","幕を開ける","物事が始まる","幕","大会の幕を開ける試合だ。"],
+["i","幕を閉じる","物事が終わる","幕","長年の歴史に幕を閉じる。"],
+["i","脚光を浴びる","注目を集める","脚光","若手選手が脚光を浴びる。"],
+["i","白羽の矢が立つ","多くの人の中から、選ばれる","矢","代表に白羽の矢が立つ。"],
+["i","矢面に立つ","批判や攻撃を、直接受ける立場に立つ","矢面","矢面に立つ覚悟が必要だ。"],
+["i","盾になる","相手を守るために、身代わりになる","盾","友達の盾になる。"],
+["i","槍玉に挙げる","多くの人の中から、特に選んで非難する","槍玉","彼を槍玉に挙げるのはやめよう。"],
+["i","太鼓判を押す","確かだと、保証する","太鼓判","品質に太鼓判を押す。"],
+["i","調子に乗る","うまくいって、いい気になる","調子","調子に乗るなと注意された。"],
+["i","拍車をかける","物事の進行を、さらに速める","拍車","開発に拍車をかける。"],
+["i","手綱を締める","厳しく管理して、引き締める","手綱","部員の手綱を締める。"],
+["i","駒を進める","物事を一歩進める","駒","計画の駒を進める。"],
+["i","将棋倒し","次々に倒れていくこと","将棋","本が将棋倒しになる。"],
+["i","詰めが甘い","最後の仕上げが、不十分だ","詰め","詰めが甘いので負けてしまった。"],
+["i","布石を打つ","将来のために、前もって準備する","布石","将来への布石を打つ。"],
+["i","白紙に戻す","計画などを、なかったことにする","白紙","計画を白紙に戻す。"],
+["i","白黒つける","物事の是非や勝敗を、はっきりさせる","白黒","試合で白黒つける。"],
+["i","白を切る","知らないふりをして、しらばくれる","白","犯人は白を切る。"],
+["i","黒幕","陰で物事を操っている人物","黒幕","事件の黒幕が判明した。"],
+["i","青天井","上限がなく、どこまでも上がること","青天井","価格が青天井に上がる。"],
+["i","黄信号が灯る","危険や注意の兆しが現れる","黄信号","健康に黄信号が灯る。"],
+["i","星の数ほど","非常に数が多いこと","星","星の数ほどの店がある。"],
+["i","天にも昇る気持ち","非常にうれしい気持ち","天","合格して天にも昇る気持ちだ。"],
+["i","地団駄を踏む","悔しさや苛立ちで、足を踏み鳴らす","地団駄","悔しくて地団駄を踏む。"],
+["i","空回りする","努力しても、成果につながらない","空回り","頑張っても空回りする。"],
+["i","空気を読む","その場の雰囲気を察して、行動する","空気","空気を読むことが大切だ。"],
+["i","間が悪い","タイミングが悪い","間","間が悪いので、話しかけられなかった。"],
+["i","間髪を入れず","少しの間も置かず、すぐに","間髪","間髪を入れずに答えた。"],
+["i","間一髪","あと少しで、危ないところだった","間一髪","間一髪で助かった。"],
+["i","隙を見せる","油断して、弱みを見せる","隙","隙を見せるな。"],
+["i","一線を画す","はっきりと区別する","一線","他の作品と一線を画す出来だ。"],
+["i","一目置く","相手を、自分より優れていると認める","一目","先輩に一目置く。"],
+["i","一筋縄ではいかない","普通の方法では、うまくいかない","一筋縄","一筋縄ではいかない相手だ。"],
+["i","一枚上手","相手より、一段階優れている","一枚","彼の方が一枚上手だった。"],
+["i","一枚岩","団結して、固くまとまっていること","一枚岩","チームは一枚岩だ。"],
+["i","一石を投じる","物事に影響を与える、きっかけを作る","一石","発言が議論に一石を投じる。"],
+["i","一矢報いる","相手に、少しでも仕返しをする","一矢","最後に一矢報いる。"],
+["i","百も承知","十分に分かっている","百","危険なのは百も承知だ。"],
+["i","十人十色","人それぞれ、考え方や好みが違う","十色","十人十色で、好みは様々だ。"],
+["i","十中八九","ほぼ確実に、たいてい","十中八九","十中八九、彼は来るだろう。"],
+["i","九死に一生を得る","ほとんど死にかけたところを、かろうじて助かる","九死","九死に一生を得る事故だった。"],
+["i","八方美人","誰にでも、良い顔をする人","八方","八方美人な態度だ。"],
+["i","三日坊主","物事が長続きしないこと","三日","日記が三日坊主で終わった。"],
+["i","三つ子の魂百まで","幼い頃の性格は、一生変わらない","魂","三つ子の魂百までという。"],
+["i","二の足を踏む","ためらって、なかなか進めない","二の足","挑戦に二の足を踏む。"],
+["i","二の舞を演じる","前の人と同じ失敗を繰り返す","二の舞","先輩の二の舞を演じる。"],
+["i","二枚舌","矛盾したことを言うこと、嘘をつくこと","二枚舌","二枚舌を使う人だ。"],
+["i","一人相撲","一人で張り切っても、相手にされないこと","相撲","一人相撲を取るようだ。"],
+["i","一人歩きする","物事が、作った人の手を離れて広まること","一人歩き","噂が一人歩きする。"],
+["i","猫の手も借りたい","非常に忙しく、誰の手伝いでも欲しい","猫","猫の手も借りたい忙しさだ。"],
+["i","猫をかぶる","本性を隠して、おとなしく見せる","猫","彼は猫をかぶる。"],
+["i","馬が合う","気が合って、仲良くできる","馬","あの二人とは馬が合う。"],
+["i","犬猿の仲","非常に仲が悪いこと","犬猿","二人は犬猿の仲だ。"],
+["i","堪忍袋の緒が切れる","我慢の限界を超えて、怒り出す","堪忍袋","堪忍袋の緒が切れる。"],
+["i","怒髪天を衝く","激しく怒る様子","怒髪","怒髪天を衝く勢いで怒った。"],
+["i","虫の居所が悪い","機嫌が悪い","虫","今日は虫の居所が悪いようだ。"],
+["i","虫が好かない","なんとなく気に入らない","虫","あの人は虫が好かない。"],
+["i","朝飯前","とても簡単で、楽にできること","朝飯","こんな問題は朝飯前だ。"],
+["i","高みの見物","安全な場所から、他人事として見ていること","高み","高みの見物を決め込んだ。"],
+["i","恩を仇で返す","受けた恩に対して、悪いことで報いる","仇","恩を仇で返すような行為だ。"],
+["i","背水の陣","後がない覚悟で、物事に臨むこと","背水","背水の陣で試合に臨んだ。"],
+["i","一か八か","運を天に任せて、思い切ってやること","八","一か八かで賭けてみた。"],
+["i","機先を制す","相手より先に行動して、有利に立つ","機先","機先を制すことが大切だ。"],
+["i","同じ釜の飯を食う","一緒に生活したり、苦楽を共にしたりする","釜","同じ釜の飯を食う仲間だ。"],
+["i","口車に乗る","相手のうまい言葉に、だまされる","口車","口車に乗るな。"],
+["i","ほらを吹く","大げさな嘘や自慢話をする","ほら","ほらを吹く癖がある。"],
+["i","大風呂敷を広げる","大げさな計画や話をする","風呂敷","大風呂敷を広げるな。"],
+["i","借りてきた猫","普段と違って、おとなしくしている様子","猫","借りてきた猫のようにおとなしい。"],
+["i","猫の額","非常に狭い場所","額","猫の額ほどの庭だ。"]
+];
+const $=id=>document.getElementById(id);
+const CAT={k:"ことわざ",i:"慣用句"};
+const TYPES={meaning:"意味当て",blank:"穴埋め",reverse:"逆引き"};
+let selCount=10, mode="all", queue=[], qi=0, score=0, correctN=0, streak=0, results=[], hintUsed=false, answered=false;
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function show(id){["screen-start","screen-quiz","screen-result","screen-list"].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);}
+
+const nK=DATA.filter(d=>d[0]==="k").length, nI=DATA.filter(d=>d[0]==="i").length;
+$("n-all").textContent="全"+DATA.length+"語";
+$("n-k").textContent=nK+"語";
+$("n-i").textContent=nI+"語";
+$("hero-desc").textContent="先人の知恵がつまったことわざ"+nK+"語と、体の部位などを使った慣用句"+nI+"語。意味当て・穴埋め・逆引きの3タイプで、言葉のセンスを磨こう。ヒントなしで当てると高得点だよ。";
+
+$("count-seg").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-count]");if(!b)return;
+  selCount=+b.dataset.count;
+  document.querySelectorAll("#count-seg button").forEach(x=>x.classList.toggle("on",x===b));
+});
+document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>start(b.dataset.mode)));
+$("quit-btn").addEventListener("click",()=>show("screen-start"));
+$("top-btn").addEventListener("click",()=>show("screen-start"));
+$("again-btn").addEventListener("click",()=>start(mode));
+$("retry-wrong").addEventListener("click",()=>{
+  const wrong=results.filter(r=>!r.ok).map(r=>r.item);
+  if(wrong.length)start(mode,wrong);
+});
+$("open-list").addEventListener("click",()=>{show("screen-list");renderList();});
+$("list-back").addEventListener("click",()=>show("screen-start"));
+
+function pickType(){const r=Math.random();return r<0.4?"meaning":(r<0.7?"blank":"reverse");}
+
+function start(m,pool){
+  mode=m;
+  let items=pool?pool.slice():DATA.filter(d=>m==="all"||d[0]===m);
+  items=shuffle(items);
+  if(!pool)items=items.slice(0,Math.min(selCount,items.length));
+  queue=items.map(item=>({item,type:pickType()}));
+  qi=0;score=0;correctN=0;streak=0;results=[];
+  show("screen-quiz");
+  renderQ();
+}
+
+function distractors(item,type){
+  const idx=type==="meaning"?2:(type==="blank"?3:1);
+  const seen=new Set([item[idx]]);
+  const pool=shuffle(DATA.filter(d=>d[0]===item[0]&&d!==item&&!(item[5]&&d[5]===item[5])));
+  const out=[];
+  for(const d of pool){
+    if(seen.has(d[idx]))continue;
+    seen.add(d[idx]);out.push(d[idx]);
+    if(out.length===3)break;
+  }
+  return out;
+}
+
+function maskExample(item){
+  const ex=item[4];
+  if(ex.includes(item[1])&&ex.length-item[1].length>=6)return ex.split(item[1]).join("○○○");
+  return "「"+item[1][0]+"」から始まる、"+item[1].length+"文字の言葉だよ。";
+}
+
+function renderQ(){
+  const {item,type}=queue[qi];
+  hintUsed=false;answered=false;
+  $("qcount").textContent="第"+(qi+1)+"問 / "+queue.length+"問";
+  $("score").innerHTML=score+"点 <small>正解"+correctN+(streak>=2?" ・ "+streak+"連続正解中！":"")+"</small>";
+  $("progress-bar").style.width=(qi/queue.length*100)+"%";
+  const catEl=$("q-cat");
+  catEl.textContent=CAT[item[0]];
+  catEl.className="cat "+(item[0]==="k"?"kotowaza":"kanyoku");
+  $("q-type").textContent=TYPES[type];
+  $("q-pts").textContent="正解で10点";
+  const qt=$("q-text"),qs=$("q-sub");
+  if(type==="meaning"){
+    qt.textContent="「"+item[1]+"」";
+    qs.textContent="この言葉の意味はどれ？";
+  }else if(type==="blank"){
+    qt.innerHTML="「"+esc(item[1]).split(esc(item[3])).join('<span class="blank">？</span>')+"」";
+    qs.textContent="？に入る言葉はどれ？";
+  }else{
+    qt.textContent="「"+item[2]+"」";
+    qs.textContent="この意味の"+CAT[item[0]]+"はどれ？";
+  }
+  $("hint-box").hidden=true;
+  const hb=$("hint-btn");
+  hb.hidden=false;hb.disabled=false;
+  hb.textContent="ヒントを見る（10点 → 6点）";
+  hb.onclick=()=>{
+    if(hintUsed||answered)return;
+    hintUsed=true;
+    $("q-pts").textContent="正解で6点（ヒント使用）";
+    const box=$("hint-box");
+    const hintText=type==="blank"?item[2]:maskExample(item);
+    const label=type==="blank"?"ヒント：意味":"ヒント：使い方の例文";
+    box.innerHTML='<span class="hl">'+label+'</span>'+esc(hintText);
+    box.hidden=false;
+    hb.disabled=true;
+  };
+  $("answer-box").classList.remove("show");
+  const idx=type==="meaning"?2:(type==="blank"?3:1);
+  const choices=shuffle([item[idx]].concat(distractors(item,type)));
+  const keys=["ア","イ","ウ","エ"];
+  const wrap=$("choices");wrap.innerHTML="";
+  choices.forEach((c,i)=>{
+    const b=document.createElement("button");
+    b.className="choice";
+    b.innerHTML='<span class="k">'+keys[i]+'</span><span>'+esc(c)+'</span>';
+    b.addEventListener("click",()=>answer(b,c,item,type));
+    wrap.appendChild(b);
+  });
+}
+
+function answer(btn,chosen,item,type){
+  if(answered)return;
+  answered=true;
+  const idx=type==="meaning"?2:(type==="blank"?3:1);
+  const ok=chosen===item[idx];
+  const pts=ok?(hintUsed?6:10):0;
+  if(ok){score+=pts;correctN++;streak++;}else{streak=0;}
+  results.push({item,ok,pts});
+  document.querySelectorAll(".choice").forEach(b=>{
+    b.disabled=true;
+    const label=b.querySelector("span:last-child").textContent;
+    if(label===item[idx]){b.classList.add("correct");b.insertAdjacentHTML("beforeend",'<span class="mark">○</span>');}
+    else if(b===btn){b.classList.add("wrong");b.insertAdjacentHTML("beforeend",'<span class="mark">×</span>');}
+  });
+  $("hint-btn").hidden=true;
+  $("score").innerHTML=score+"点 <small>正解"+correctN+(streak>=2?" ・ "+streak+"連続正解中！":"")+"</small>";
+  $("progress-bar").style.width=((qi+1)/queue.length*100)+"%";
+  const v=$("verdict");
+  v.textContent=ok?("正解！ +"+pts+"点"+(streak>=3?"　"+streak+"連続正解！すごい！":"")):"残念…不正解";
+  v.className="verdict "+(ok?"ok":"ng");
+  $("ans-name").textContent=item[1];
+  $("ans-cat").textContent=CAT[item[0]];
+  $("ans-meaning").textContent=item[2];
+  $("ans-example").textContent=item[4];
+  $("next-btn").textContent=qi+1<queue.length?"次の問題へ":"結果を見る";
+  $("answer-box").classList.add("show");
+  $("answer-box").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+$("next-btn").addEventListener("click",()=>{
+  qi++;
+  if(qi<queue.length)renderQ();else renderResult();
+});
+
+function renderResult(){
+  show("screen-result");
+  const max=queue.length*10;
+  $("r-score").textContent=score;
+  $("r-max").textContent=" / "+max+"点";
+  $("r-correct").textContent=queue.length+"問中 "+correctN+"問正解";
+  const rate=correctN/queue.length;
+  $("r-msg").textContent=
+    rate===1?"全問正解！言葉の達人だね。ことわざも慣用句も完璧！":
+    rate>=0.8?"すごい！かなり言葉のセンスが磨かれてるね。":
+    rate>=0.6?"いい感じ！間違えた言葉を復習すればもっと伸びるよ。":
+    rate>=0.4?"まずまず。振り返りリストで意味を確認してみよう。":
+    "ここからが伸びしろ！一覧で言葉を眺めてから再挑戦してみよう。";
+  const rev=$("review");
+  rev.innerHTML="<h2>振り返り</h2>";
+  results.forEach(r=>{
+    const d=document.createElement("div");
+    d.className="rev";
+    d.innerHTML='<div><span class="er">'+CAT[r.item[0]]+'</span><div class="nm">'+esc(r.item[1])+'</div>'+
+      '<div class="ds">'+esc(r.item[2])+'<br>'+esc(r.item[4])+'</div></div>'+
+      '<div class="ox '+(r.ok?"ok":"ng")+'">'+(r.ok?"○":"×")+'<small>'+(r.ok?r.pts+"点":"0点")+'</small></div>';
+    rev.appendChild(d);
+  });
+  $("retry-wrong").hidden=!results.some(r=>!r.ok);
+}
+
+/* ===== list ===== */
+let listFilter="all";
+$("filters").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-f]");if(!b)return;
+  listFilter=b.dataset.f;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));
+  renderList();
+});
+$("search").addEventListener("input",renderList);
+function renderList(){
+  const q=$("search").value.trim();
+  const items=DATA.filter(d=>(listFilter==="all"||d[0]===listFilter)&&
+    (!q||d[1].includes(q)||d[2].includes(q)||d[4].includes(q)));
+  $("list-count").textContent=items.length+"語";
+  const wrap=$("wordlist");wrap.innerHTML="";
+  items.forEach(d=>{
+    const el=document.createElement("details");
+    el.className="word";
+    el.innerHTML="<summary><span class='nm'>"+esc(d[1])+"</span><span class='er'>"+CAT[d[0]]+"</span></summary>"+
+      "<div class='ds'>"+esc(d[2])+"</div>"+
+      "<div class='rei'><span class='rl'>使い方</span>"+esc(d[4])+"</div>";
+    wrap.appendChild(el);
+  });
+  if(!items.length)wrap.innerHTML="<p style='color:var(--sub)'>見つからなかったよ。検索ワードを変えてみてね。</p>";
+}
+</script>
+</body>
+</html>
