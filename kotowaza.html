@@ -151,6 +151,7 @@ input{font-family:inherit}
 .result-btns{display:grid;gap:11px;margin-top:22px}
 @media(min-width:620px){.result-btns{grid-template-columns:1fr 1fr}}
 .bigbtn{border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:900}
+a.bigbtn{display:block;text-align:center;text-decoration:none}
 .bigbtn.primary{background:var(--verm);color:#fff;box-shadow:0 6px 18px rgba(214,69,51,.35)}
 .bigbtn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
 
@@ -280,6 +281,7 @@ input{font-family:inherit}
     <div class="result-btns">
       <button class="bigbtn primary" id="retry-wrong" hidden>間違えた問題だけ再挑戦</button>
       <button class="bigbtn primary" id="again-btn">もう一度やる</button>
+      <a class="bigbtn ghost" href="records.html">今日の成績を見る</a>
       <button class="bigbtn ghost" id="top-btn">トップへ戻る</button>
     </div>
   </section>
@@ -707,7 +709,7 @@ const DATA=[
 const $=id=>document.getElementById(id);
 const CAT={k:"ことわざ",i:"慣用句"};
 const TYPES={meaning:"意味当て",blank:"穴埋め",reverse:"逆引き"};
-let selCount=10, mode="all", queue=[], qi=0, score=0, correctN=0, streak=0, results=[], hintUsed=false, answered=false;
+let selCount=10, mode="all", queue=[], qi=0, score=0, correctN=0, streak=0, results=[], hintUsed=false, answered=false, recordSaved=false;
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
@@ -743,7 +745,7 @@ function start(m,pool){
   items=shuffle(items);
   if(!pool)items=items.slice(0,Math.min(selCount,items.length));
   queue=items.map(item=>({item,type:pickType()}));
-  qi=0;score=0;correctN=0;streak=0;results=[];
+  qi=0;score=0;correctN=0;streak=0;results=[];recordSaved=false;
   show("screen-quiz");
   renderQ();
 }
@@ -851,7 +853,44 @@ $("next-btn").addEventListener("click",()=>{
   if(qi<queue.length)renderQ();else renderResult();
 });
 
+/* 成績記録: kasago_study_v1 に今日の日付で加算保存（失敗してもクイズは止めない） */
+function saveStudyRecord(){
+  if(recordSaved)return;
+  recordSaved=true;
+  try{
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,"0");
+    const date=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    let data=null;
+    try{data=JSON.parse(localStorage.getItem("kasago_study_v1"));}catch(e){data=null;}
+    if(!data||typeof data!=="object"||Array.isArray(data))data={days:{}};
+    if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))data.days={};
+    const day=(data.days[date]&&typeof data.days[date]==="object")?data.days[date]:(data.days[date]={quizzes:{}});
+    if(!day.quizzes||typeof day.quizzes!=="object"||Array.isArray(day.quizzes))day.quizzes={};
+    const num=v=>(typeof v==="number"&&isFinite(v))?v:0;
+    let quiz=day.quizzes["kotowaza"];
+    if(!quiz||typeof quiz!=="object"||Array.isArray(quiz)){
+      quiz={title:"ことわざ・慣用句クイズ",plays:0,correct:0,total:0,fields:{}};
+      day.quizzes["kotowaza"]=quiz;
+    }
+    quiz.title="ことわざ・慣用句クイズ";
+    quiz.plays=num(quiz.plays)+1;
+    quiz.correct=num(quiz.correct)+correctN;
+    quiz.total=num(quiz.total)+results.length;
+    if(!quiz.fields||typeof quiz.fields!=="object"||Array.isArray(quiz.fields))quiz.fields={};
+    results.forEach(r=>{
+      const name=CAT[r.item[0]];
+      let f=quiz.fields[name];
+      if(!f||typeof f!=="object"||Array.isArray(f))f=quiz.fields[name]={correct:0,total:0};
+      f.total=num(f.total)+1;
+      if(r.ok)f.correct=num(f.correct)+1;
+    });
+    localStorage.setItem("kasago_study_v1",JSON.stringify(data));
+  }catch(e){/* 記録に失敗しても結果画面はそのまま表示する */}
+}
+
 function renderResult(){
+  saveStudyRecord();
   show("screen-result");
   const max=queue.length*10;
   $("r-score").textContent=score;

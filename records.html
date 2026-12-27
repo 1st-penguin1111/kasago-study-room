@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>今日の成績 | カサゴの勉強部屋</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;background:#fff8e1;color:#333;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+h1{text-align:center;font-size:26px;margin:8px 0 4px}
+.date{text-align:center;color:#888;font-size:14px;margin-bottom:18px}
+.summary{background:#fff;border:3px solid #ffd54f;border-radius:18px;padding:18px;text-align:center;margin-bottom:16px;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.summary .big{font-size:34px;font-weight:bold}
+.summary .sub{color:#666;font-size:14px;margin-top:4px;line-height:1.7}
+h2{font-size:18px;margin:20px 0 10px}
+.card{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.card .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.card .name{font-weight:bold;font-size:16px}
+.card .rate{font-weight:bold;font-size:18px;white-space:nowrap}
+.bar{height:10px;background:#f1e6c8;border-radius:999px;overflow:hidden;margin:8px 0 6px}
+.bar i{display:block;height:100%;background:#ffb300;border-radius:999px}
+.meta{font-size:13px;color:#777;line-height:1.6}
+.weak{border:2px solid #fecaca}
+.weak .rate{color:#dc2626}
+.empty{text-align:center;color:#888;line-height:1.9;padding:30px 10px}
+a.btn{display:block;text-align:center;text-decoration:none;background:#ffd54f;color:#5d4037;font-weight:bold;border-radius:999px;padding:14px;margin-top:22px;font-size:16px}
+.week{display:flex;gap:6px;align-items:flex-end;height:90px;background:#fff;border-radius:16px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.day{flex:1;text-align:center;font-size:11px;color:#888}
+.day .col{background:#ffe082;border-radius:6px 6px 0 0;margin:0 auto 4px;width:70%;min-height:3px}
+.day.today .col{background:#ffb300}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📊 今日の成績</h1>
+<p class="date" id="date"></p>
+<div id="app"></div>
+<a class="btn" href="index.html">勉強部屋にもどる</a>
+</div>
+<script>
+(function(){
+var KEY="kasago_study_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{days:{}}}catch(e){return{days:{}}}}
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+var now=new Date(),today=ymd(now);
+document.getElementById("date").textContent=now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日";
+var data=load(),day=(data.days||{})[today]||{quizzes:{}};
+var quizzes=day.quizzes||{},ids=Object.keys(quizzes);
+var app=document.getElementById("app");
+if(!ids.length){
+  app.innerHTML='<div class="empty">今日はまだ記録がないよ。<br>クイズを1回やると、ここに成績が出るよ📚</div>';
+}else{
+  var tc=0,tt=0,tp=0;
+  ids.forEach(function(id){var q=quizzes[id];tc+=q.correct||0;tt+=q.total||0;tp+=q.plays||0});
+  var rate=tt?Math.round(tc/tt*100):0;
+  var html='<div class="summary"><div class="big">'+rate+'<span style="font-size:18px">%</span></div><div class="sub">今日は '+tp+'回プレイ ／ '+tt+'問中 '+tc+'問正解</div></div>';
+  // weak fields across quizzes
+  var fields=[];
+  ids.forEach(function(id){var q=quizzes[id];var f=q.fields||{};Object.keys(f).forEach(function(name){var v=f[name];if(v.total>=3)fields.push({quiz:q.title||id,name:name,c:v.correct,t:v.total,r:v.correct/v.total})})});
+  fields.sort(function(a,b){return a.r-b.r});
+  var weak=fields.filter(function(f){return f.r<0.7}).slice(0,5);
+  if(weak.length){
+    html+='<h2>⚠️ 今日の弱いところ</h2>';
+    weak.forEach(function(f){html+='<div class="card weak"><div class="top"><span class="name">'+f.name+'</span><span class="rate">'+Math.round(f.r*100)+'%</span></div><div class="bar"><i style="width:'+Math.round(f.r*100)+'%"></i></div><div class="meta">'+f.quiz+' ／ '+f.t+'問中 '+f.c+'問正解</div></div>'});
+  }
+  html+='<h2>📚 クイズ別</h2>';
+  ids.forEach(function(id){var q=quizzes[id];var r=q.total?Math.round(q.correct/q.total*100):0;
+    html+='<div class="card"><div class="top"><span class="name">'+(q.title||id)+'</span><span class="rate">'+r+'%</span></div><div class="bar"><i style="width:'+r+'%"></i></div><div class="meta">'+(q.plays||0)+'回プレイ ／ '+(q.total||0)+'問中 '+(q.correct||0)+'問正解</div></div>'});
+  app.innerHTML=html;
+}
+// daily line graph, last 30 days: correct rate + cumulative questions
+var pts=[],cum=0,allKeys=Object.keys(data.days||{}).sort();
+allKeys.forEach(function(k){var qz=(data.days[k]||{}).quizzes||{};Object.keys(qz).forEach(function(id){cum+=qz[id].total||0})});
+var cumBefore=cum;
+for(var i=29;i>=0;i--){var d=new Date(now);d.setDate(now.getDate()-i);var k=ymd(d);var qz=((data.days||{})[k]||{}).quizzes||{};var c=0,t=0;Object.keys(qz).forEach(function(id){c+=qz[id].correct||0;t+=qz[id].total||0});pts.push({label:(d.getMonth()+1)+"/"+d.getDate(),rate:t?Math.round(c/t*100):null,total:t})}
+// cumulative within window, starting from total before window
+var windowTotal=pts.reduce(function(s,p){return s+p.total},0);
+var run=cum-windowTotal;
+pts.forEach(function(p){run+=p.total;p.cum=run});
+var W=520,H=190,padL=34,padR=10,padT=14,padB=26;
+function X(i){return padL+(W-padL-padR)*i/(pts.length-1)}
+function Y(r){return padT+(H-padT-padB)*(1-r/100)}
+var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;display:block">';
+[0,50,100].forEach(function(g){svg+='<line x1="'+padL+'" y1="'+Y(g)+'" x2="'+(W-padR)+'" y2="'+Y(g)+'" stroke="#ead9a8" stroke-width="1"/><text x="'+(padL-5)+'" y="'+(Y(g)+4)+'" font-size="11" fill="#999" text-anchor="end">'+g+'%</text>'});
+var line="",dots="";
+pts.forEach(function(p,i){if(p.rate!==null){line+=(line?"L":"M")+X(i).toFixed(1)+" "+Y(p.rate).toFixed(1)+" ";dots+='<circle cx="'+X(i)+'" cy="'+Y(p.rate)+'" r="3.5" fill="#f59e0b"/><text x="'+X(i)+'" y="'+(Y(p.rate)-8)+'" font-size="10" fill="#b45309" text-anchor="middle">'+p.rate+'</text>'}});
+if(line)svg+='<path d="'+line+'" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round"/>'+dots;
+else svg+='<text x="'+(W/2)+'" y="'+(H/2)+'" font-size="13" fill="#aaa" text-anchor="middle">記録がたまると折れ線が出るよ</text>';
+[0,9,19,29].forEach(function(i){svg+='<text x="'+X(i)+'" y="'+(H-6)+'" font-size="11" fill="#999" text-anchor="middle">'+pts[i].label+'</text>'});
+svg+='</svg>';
+app.innerHTML+='<h2>📈 毎日の正解率（30日）</h2><div class="card">'+svg+'<div class="meta">これまでの累計：'+cum+'問解いたよ</div></div>';
+})();
+</script>
+</body>
+</html>

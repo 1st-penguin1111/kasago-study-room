@@ -131,9 +131,10 @@ input{font-family:inherit}
 .result .detail{color:var(--sub);font-size:14px;margin-top:6px;line-height:1.7}
 .ractions{display:grid;gap:11px;margin-top:18px}
 @media(min-width:620px){.ractions{grid-template-columns:1fr 1fr}}
-.ractions button{border-radius:14px;padding:15px;font-size:16px;font-weight:900;border:2px solid var(--line);
-  background:var(--card);color:var(--ink)}
+.ractions button,.ractions a{border-radius:14px;padding:15px;font-size:16px;font-weight:900;border:2px solid var(--line);
+  background:var(--card);color:var(--ink);text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:44px}
 .ractions .primary{border:none;background:linear-gradient(135deg,#123c5c,#1d6a7a);color:#fff}
+.ractions .recordslink{border-color:var(--gold);color:var(--gold)}
 .ractions button:disabled{opacity:.4}
 .review{margin-top:24px}
 .review h2{font-size:17px;margin:0 0 12px}
@@ -242,6 +243,7 @@ input{font-family:inherit}
       <button id="again">同じ範囲でもう一度</button>
       <button id="tohome">トップへ戻る</button>
       <button id="tolist">全問一覧を見る</button>
+      <a class="recordslink" href="records.html">今日の成績を見る</a>
     </div>
     <div class="review">
       <h2>振り返り</h2>
@@ -628,7 +630,38 @@ function answer(btn,q){
 }
 $("quitbtn").addEventListener("click",function(){show("start");});
 
+function recordStudy(){
+  try{
+    var now=new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var day=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    var data=null;
+    try{ data=JSON.parse(localStorage.getItem("kasago_study_v1")||"null"); }catch(e){ data=null; }
+    if(!data||typeof data!=="object"||Array.isArray(data))data={};
+    if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))data.days={};
+    if(!data.days[day]||typeof data.days[day]!=="object")data.days[day]={};
+    if(!data.days[day].quizzes||typeof data.days[day].quizzes!=="object")data.days[day].quizzes={};
+    var rec=data.days[day].quizzes["world-history"];
+    if(!rec||typeof rec!=="object")rec={title:"世界史クイズ 中2まで",plays:0,correct:0,total:0,fields:{}};
+    rec.title="世界史クイズ 中2まで";
+    rec.plays=(+rec.plays||0)+1;
+    rec.correct=+rec.correct||0;
+    rec.total=+rec.total||0;
+    if(!rec.fields||typeof rec.fields!=="object"||Array.isArray(rec.fields))rec.fields={};
+    results.forEach(function(r){
+      var name=ERAS[r.q[0]].name;
+      if(!rec.fields[name]||typeof rec.fields[name]!=="object")rec.fields[name]={correct:0,total:0};
+      rec.fields[name].correct=(+rec.fields[name].correct||0)+(r.ok?1:0);
+      rec.fields[name].total=(+rec.fields[name].total||0)+1;
+      rec.correct+=r.ok?1:0;
+      rec.total+=1;
+    });
+    data.days[day].quizzes["world-history"]=rec;
+    localStorage.setItem("kasago_study_v1",JSON.stringify(data));
+  }catch(e){ /* 記録に失敗してもクイズは止めない */ }
+}
 function showResult(){
+  recordStudy();
   show("result");
   var max=deck.length*10;
   var correct=results.filter(function(r){return r.ok;}).length;

@@ -146,10 +146,12 @@ input{font-family:inherit}
 .result-hero .big small{font-size:.42em;font-weight:800;color:#cfdef2}
 .result-hero .msg{font-size:16px;font-weight:700;line-height:1.7;margin-top:4px}
 .result-btns{display:grid;gap:10px;margin-top:16px}
-@media(min-width:620px){.result-btns{grid-template-columns:1fr 1fr}.result-btns .primary{grid-column:1/-1}}
+@media(min-width:620px){.result-btns{grid-template-columns:1fr 1fr}.result-btns .primary,.result-btns .records-link{grid-column:1/-1}}
 .rbtn{background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:15px;
   padding:15px;font-size:16px;font-weight:900}
 .rbtn.primary{background:var(--red);border:none;color:#fff}
+.rbtn.records-link{display:flex;align-items:center;justify-content:center;text-align:center;
+  text-decoration:none;border:2px dashed var(--gold);min-height:44px}
 .review{margin-top:22px}
 .review h2{font-size:17px;margin:0 0 10px}
 .rev-item{display:flex;gap:10px;align-items:baseline;background:var(--card);border:1.5px solid var(--line);
@@ -282,6 +284,7 @@ input{font-family:inherit}
       <button type="button" class="rbtn primary" id="retry-wrong" hidden>間違えた単語だけ、もう一度</button>
       <button type="button" class="rbtn" id="retry-same">同じモードでもう一度</button>
       <button type="button" class="rbtn" id="back-top">トップに戻る</button>
+      <a class="rbtn records-link" href="records.html">今日の成績を見る</a>
     </div>
     <div class="review">
       <h2>振り返り</h2>
@@ -482,7 +485,45 @@ document.addEventListener("keydown", function(e){
 });
 
 /* ----- result ----- */
+/* 成績記録: localStorage kasago_study_v1 に今日の日付で加算する。
+   記録に失敗してもクイズは止めない。 */
+function recordResult(){
+  try{
+    var d = new Date();
+    var pad = function(n){ return (n<10 ? "0" : "") + n; };
+    var today = d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+    var data = null;
+    try{ data = JSON.parse(localStorage.getItem("kasago_study_v1")); }catch(e){ data = null; }
+    if (!data || typeof data !== "object" || !data.days || typeof data.days !== "object"){
+      data = { days:{} };
+    }
+    if (!data.days[today] || typeof data.days[today] !== "object") data.days[today] = { quizzes:{} };
+    if (!data.days[today].quizzes || typeof data.days[today].quizzes !== "object"){
+      data.days[today].quizzes = {};
+    }
+    var q = data.days[today].quizzes["english-words"];
+    if (!q || typeof q !== "object"){
+      q = { title:"中2までの英単語クイズ", plays:0, correct:0, total:0, fields:{} };
+      data.days[today].quizzes["english-words"] = q;
+    }
+    q.title = "中2までの英単語クイズ";
+    q.plays = (q.plays|0) + 1;
+    q.correct = (q.correct|0) + state.score;
+    q.total = (q.total|0) + state.questions.length;
+    if (!q.fields || typeof q.fields !== "object") q.fields = {};
+    state.results.forEach(function(r){
+      var name = LV_NAME[r.word[2]];
+      if (!name) return;
+      var f = q.fields[name];
+      if (!f || typeof f !== "object") f = q.fields[name] = { correct:0, total:0 };
+      f.total = (f.total|0) + 1;
+      if (r.correct) f.correct = (f.correct|0) + 1;
+    });
+    localStorage.setItem("kasago_study_v1", JSON.stringify(data));
+  }catch(e){ /* 記録できなくても結果画面はそのまま出す */ }
+}
 function renderResult(){
+  recordResult();
   var total = state.questions.length;
   var pct = total ? Math.round(state.score/total*100) : 0;
   $("result-cap").textContent =

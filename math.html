@@ -74,6 +74,8 @@ button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-co
 .speedbtn small{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-top:2px}
 .linkbtn{width:100%;margin-top:12px;border:1.5px solid var(--line);border-radius:18px;padding:14px;
   background:var(--card);font-size:15.5px;font-weight:900;min-height:52px}
+a.linkbtn{display:flex;align-items:center;justify-content:center;text-align:center;
+  text-decoration:none;color:inherit}
 .note{margin-top:14px;font-size:12.5px;color:var(--sub);line-height:1.7;text-align:center}
 
 /* ---------- quiz ---------- */
@@ -311,6 +313,7 @@ button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-co
   <button type="button" class="startbtn round" id="btn-again">もう一回 同じ設定で</button>
   <button type="button" class="speedbtn" id="btn-retry-wrong" hidden>間違えた問題だけ もう一回</button>
   <button type="button" class="linkbtn" id="btn-home">コース選択に戻る</button>
+  <a class="linkbtn" href="records.html">今日の成績を見る</a>
   <div class="review">
     <h2>振り返り</h2>
     <div id="r-review"></div>
@@ -1133,8 +1136,42 @@ $("btn-resume").onclick=()=>{ if(quiz)quiz.paused=false;$("pause-overlay").hidde
 $("btn-quit").onclick=()=>{ stopTimer();quiz=null;$("pause-overlay").hidden=true;show("screen-home"); };
 
 /* ============ result ============ */
+/* 今日の成績を kasago_study_v1 に記録する（失敗してもクイズは止めない） */
+function recordResult(){
+  try{
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,"0");
+    const date=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    let data=null;
+    try{ data=JSON.parse(localStorage.getItem("kasago_study_v1")); }catch(e){ data=null; }
+    if(!data||typeof data!=="object"||Array.isArray(data))data={};
+    if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))data.days={};
+    const day=(data.days[date]&&typeof data.days[date]==="object"&&!Array.isArray(data.days[date]))
+      ? data.days[date] : (data.days[date]={});
+    if(!day.quizzes||typeof day.quizzes!=="object"||Array.isArray(day.quizzes))day.quizzes={};
+    const num=v=>(typeof v==="number"&&isFinite(v)&&v>0)?v:0;
+    let rec=day.quizzes.math;
+    if(!rec||typeof rec!=="object"||Array.isArray(rec))rec=day.quizzes.math={};
+    rec.title="数学クイズ バスで暗算";
+    rec.plays=num(rec.plays)+1;
+    rec.correct=num(rec.correct);
+    rec.total=num(rec.total);
+    if(!rec.fields||typeof rec.fields!=="object"||Array.isArray(rec.fields))rec.fields={};
+    quiz.log.forEach(l=>{
+      const name=CATNAME[l.q.cat]||l.q.cat;
+      let f=rec.fields[name];
+      if(!f||typeof f!=="object"||Array.isArray(f))f=rec.fields[name]={};
+      f.correct=num(f.correct)+(l.ok?1:0);
+      f.total=num(f.total)+1;
+      rec.correct+=l.ok?1:0;
+      rec.total+=1;
+    });
+    localStorage.setItem("kasago_study_v1",JSON.stringify(data));
+  }catch(e){ /* 記録に失敗しても結果表示は続ける */ }
+}
 function finishQuiz(){
   stopTimer();
+  if(quiz&&!quiz.recorded){ quiz.recorded=true; recordResult(); }
   const total=quiz.log.length;
   const acc=total?Math.round(quiz.correct/total*100):0;
   let rank,msg;

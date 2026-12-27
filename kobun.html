@@ -143,6 +143,9 @@ input{font-family:inherit}
 .btnrow{display:grid;gap:11px;margin-top:16px}
 @media(min-width:620px){.btnrow{grid-template-columns:1fr 1fr}}
 .subbtn{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:14px;font-size:16px;font-weight:900}
+.recordslink{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:52px;
+  background:var(--chip);border:2px dashed var(--gold);border-radius:14px;padding:14px;
+  color:var(--ink);font-size:16px;font-weight:900;text-decoration:none}
 .searchrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .searchrow input{flex:1;min-width:180px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
   background:var(--card);color:var(--ink);font-size:16px;min-height:44px}
@@ -235,6 +238,7 @@ input{font-family:inherit}
     <button class="subbtn" id="again">同じ分野でもう一度</button>
     <button class="subbtn" id="backtop">トップに戻る</button>
     <button class="subbtn" id="resultlist">全問一覧を見る</button>
+    <a class="recordslink" href="records.html">今日の成績を見る</a>
   </div>
   <div class="review"><h2>振り返り</h2><div id="reviewlist"></div></div>
 </section>
@@ -508,7 +512,7 @@ var quiz=null;
 function startQuiz(cat,pool){
   var src=pool||DATA.filter(function(d){return cat==="all"||d[0]===cat});
   var qs=shuffle(src).slice(0,pool?src.length:Math.min(count,src.length));
-  quiz={cat:cat,qs:qs,idx:0,score:0,correct:0,streak:0,best:0,hinted:false,answered:false,log:[]};
+  quiz={cat:cat,qs:qs,idx:0,score:0,correct:0,streak:0,best:0,hinted:false,answered:false,log:[],recorded:false};
   show("screen-quiz");
   renderQ();
 }
@@ -587,7 +591,44 @@ document.addEventListener("keydown",function(e){
 });
 
 /* result */
+function saveStudyRecord(){
+  if(!quiz||quiz.recorded)return;
+  quiz.recorded=true;
+  try{
+    var now=new Date();
+    var pad=function(n){return (n<10?"0":"")+n};
+    var date=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    var data=null;
+    try{data=JSON.parse(localStorage.getItem("kasago_study_v1"))}catch(e){data=null}
+    if(!data||typeof data!=="object"||Array.isArray(data))data={};
+    if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))data.days={};
+    if(!data.days[date]||typeof data.days[date]!=="object"||Array.isArray(data.days[date]))data.days[date]={};
+    var day=data.days[date];
+    if(!day.quizzes||typeof day.quizzes!=="object"||Array.isArray(day.quizzes))day.quizzes={};
+    var rec=day.quizzes.kobun;
+    if(!rec||typeof rec!=="object"||Array.isArray(rec))rec={};
+    var num=function(v){v=Number(v);return isFinite(v)&&v>0?v:0};
+    rec.title="古文クイズ";
+    rec.plays=num(rec.plays)+1;
+    rec.correct=num(rec.correct);
+    rec.total=num(rec.total);
+    if(!rec.fields||typeof rec.fields!=="object"||Array.isArray(rec.fields))rec.fields={};
+    quiz.log.forEach(function(l){
+      var field=CATS[l.d[0]]||l.d[0];
+      var f=rec.fields[field];
+      if(!f||typeof f!=="object"||Array.isArray(f))f={correct:0,total:0};
+      f.correct=num(f.correct)+(l.ok?1:0);
+      f.total=num(f.total)+1;
+      rec.fields[field]=f;
+      rec.total+=1;
+      if(l.ok)rec.correct+=1;
+    });
+    day.quizzes.kobun=rec;
+    localStorage.setItem("kasago_study_v1",JSON.stringify(data));
+  }catch(e){/* 記録に失敗してもクイズは止めない */}
+}
 function showResult(){
+  saveStudyRecord();
   show("screen-result");
   var total=quiz.qs.length,max=total*10;
   var rate=total?quiz.correct/total:0;

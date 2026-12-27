@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>四字熟語クイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho+B1:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9efe9; --card:#ffffff; --ink:#1c2a22; --sub:#5a6b60; --line:#cfdacd;
+  --deep:#123d2b; --deep2:#0a2a1d; --verm:#c73e2c; --gold:#c9962e; --good:#1e7d4f; --bad:#c0392b;
+  --chip:#eef3ec; --shadow:0 10px 30px rgba(18,61,43,.16);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1712; --card:#17241c; --ink:#ecf3ed; --sub:#a3b5a8; --line:#2c3f33;
+    --deep:#8fd0ae; --deep2:#06150e; --chip:#1e2f25; --shadow:0 10px 30px rgba(0,0,0,.5); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+input{font-family:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 48px}
+.serif{font-family:"Shippori Mincho B1","Hiragino Mincho ProN",serif}
+[hidden]{display:none!important}
+
+.hero{background:linear-gradient(150deg,var(--deep2) 0%,#123d2b 55%,#7a2e1f 140%);
+  color:#fff;border-radius:22px;padding:26px 22px 22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero .range{display:inline-block;background:var(--verm);color:#fff;font-weight:700;font-size:13px;
+  padding:4px 12px;border-radius:999px;letter-spacing:.08em}
+.hero h1{margin:14px 0 6px;font-size:clamp(26px,7vw,44px);line-height:1.25;font-weight:800}
+.hero p{margin:0;color:#d7e8da;font-size:15px;line-height:1.75;max-width:34em}
+.tiles{display:flex;gap:8px;margin-top:18px}
+.tiles span{flex:1;aspect-ratio:1;max-width:74px;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.96);color:#123d2b;border-radius:12px;font-size:clamp(26px,7vw,40px);font-weight:800;
+  font-family:"Shippori Mincho B1",serif;box-shadow:inset 0 0 0 2px rgba(201,150,46,.55)}
+.tiles span:nth-child(2){background:#f3d98b}
+.example{margin-top:16px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.example h2{margin:0 0 10px;font-size:14px;color:var(--sub);letter-spacing:.06em}
+.ex-clues{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ex-clues span{background:var(--chip);border:1px dashed var(--gold);border-radius:10px;padding:6px 12px;font-weight:700;font-size:14.5px}
+.ex-clues .arrow{color:var(--verm);font-weight:900;border:none;background:none;padding:0 2px}
+.ex-clues .ans{background:#123d2b;color:#fff;border:1px solid #123d2b}
+@media(prefers-color-scheme:dark){.ex-clues .ans{background:#1f5c3f;border-color:#1f5c3f}}
+.countrow{display:flex;align-items:center;gap:10px;margin:20px 2px 0;flex-wrap:wrap}
+.countrow .lbl{font-weight:900;font-size:15px}
+.seg{display:flex;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{border:none;background:none;color:var(--sub);font-weight:900;font-size:14.5px;border-radius:999px;padding:6px 15px;min-height:38px}
+.seg button.on{background:var(--verm);color:#fff}
+.modes{display:grid;gap:12px;margin-top:14px}
+@media(min-width:620px){.modes{grid-template-columns:1fr 1fr}.mode.main{grid-column:1/-1}}
+.mode{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:16px 18px;color:var(--ink);box-shadow:0 3px 12px rgba(18,61,43,.06);transition:border-color .15s,transform .15s}
+.mode:hover{border-color:var(--gold)}
+.mode:active{transform:scale(.99)}
+.mode .t{font-size:18px;font-weight:900;display:flex;align-items:center;gap:10px}
+.mode .t .n{margin-left:auto;font-size:13px;color:#fff;background:#123d2b;padding:2px 10px;border-radius:999px;font-weight:700;white-space:nowrap}
+@media(prefers-color-scheme:dark){.mode .t .n{background:#1f5c3f}}
+.mode .d{margin-top:5px;font-size:13.5px;color:var(--sub);line-height:1.65}
+.mode.main{background:linear-gradient(135deg,#123d2b,#6e2b1e);color:#fff;border:none}
+.mode.main .d{color:#d9e9dc}
+.mode.main .t .n{background:var(--verm)}
+.listbtn{display:block;width:100%;margin-top:14px;background:var(--card);color:var(--ink);
+  border:2px dashed var(--gold);border-radius:15px;padding:14px;font-size:16px;font-weight:900}
+.howto{margin-top:22px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 18px}
+.howto h2{margin:0 0 8px;font-size:15px}
+.howto ul{margin:0;padding-left:1.25em;font-size:14px;line-height:1.9;color:var(--sub)}
+.howto b{color:var(--ink)}
+
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.quit{background:none;border:1.5px solid var(--line);color:var(--sub);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;min-height:38px}
+.qcount{font-weight:900;font-size:16px}
+.score{margin-left:auto;font-weight:900;color:var(--deep);font-size:16px;text-align:right}
+.score small{color:var(--sub);font-weight:700}
+.progress{height:10px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:18px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--verm));transition:width .35s}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:22px 20px;box-shadow:var(--shadow)}
+.qtype{display:inline-block;background:var(--chip);color:var(--deep);font-weight:900;font-size:12.5px;
+  padding:3px 12px;border-radius:999px;letter-spacing:.06em}
+.qmain{margin:16px 0 4px;text-align:center}
+.qword{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:clamp(40px,12vw,64px);letter-spacing:.08em;line-height:1.25}
+.qword .blank{color:var(--verm)}
+.qtext{font-size:clamp(19px,5vw,24px);font-weight:700;line-height:1.7;text-align:left}
+.qtext .blank{color:var(--verm);font-weight:900;letter-spacing:.1em}
+.qsub{margin-top:10px;text-align:center;color:var(--sub);font-size:14.5px;line-height:1.7}
+.qsub.left{text-align:left}
+.choices{display:grid;gap:10px;margin-top:20px}
+.choice{text-align:left;background:var(--chip);border:2px solid var(--line);border-radius:14px;
+  padding:14px 16px;font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.55;min-height:56px}
+.choice.big{font-family:"Shippori Mincho B1",serif;font-size:24px;text-align:center;letter-spacing:.14em}
+.choice:hover{border-color:var(--gold)}
+.choice:disabled{cursor:default;opacity:.55}
+.choice.right{background:#e2f3e8;border-color:var(--good);color:#14532d;opacity:1}
+.choice.wrong{background:#fbe7e4;border-color:var(--bad);color:#7c1f16;opacity:1}
+@media(prefers-color-scheme:dark){
+  .choice.right{background:#173d28;color:#b9e8cb}
+  .choice.wrong{background:#47201b;color:#f3c1ba}
+}
+.hintrow{display:flex;justify-content:center;margin-top:16px}
+.hintbtn{background:none;border:1.5px dashed var(--gold);color:var(--sub);border-radius:999px;
+  padding:8px 18px;font-size:14px;font-weight:900;min-height:42px}
+.hintbtn:disabled{opacity:.45}
+.feedback{margin-top:18px;border-radius:16px;padding:16px 18px;line-height:1.75}
+.feedback.good{background:#e2f3e8;border:1.5px solid var(--good)}
+.feedback.bad{background:#fbe7e4;border:1.5px solid var(--bad)}
+@media(prefers-color-scheme:dark){
+  .feedback.good{background:#14301f}.feedback.bad{background:#3a1a16}
+}
+.feedback .verdict{font-size:19px;font-weight:900}
+.feedback.good .verdict{color:var(--good)}
+.feedback.bad .verdict{color:var(--bad)}
+.feedback .ansline{font-family:"Shippori Mincho B1",serif;font-size:26px;font-weight:800;margin:6px 0 2px}
+.feedback .ansline small{font-family:"Noto Sans JP",sans-serif;font-size:14px;color:var(--sub);font-weight:700;margin-left:10px}
+.feedback p{margin:6px 0 0;font-size:15px}
+.feedback .ex{color:var(--sub);font-size:14.5px}
+.nextbtn{display:block;width:100%;margin-top:16px;background:var(--verm);color:#fff;border:none;
+  border-radius:14px;padding:16px;font-size:17px;font-weight:900}
+.result{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:26px 22px;text-align:center;box-shadow:var(--shadow)}
+.result .big{font-size:clamp(34px,9vw,52px);font-weight:900;line-height:1.2}
+.result .msg{margin:10px 0 0;color:var(--sub);font-size:15.5px;line-height:1.8}
+.result .stats{display:flex;gap:10px;margin:20px 0 4px}
+.result .stat{flex:1;background:var(--chip);border-radius:14px;padding:12px 6px}
+.result .stat b{display:block;font-size:22px}
+.result .stat span{font-size:12px;color:var(--sub);font-weight:700}
+.btnrow{display:grid;gap:10px;margin-top:18px}
+@media(min-width:620px){.btnrow{grid-template-columns:1fr 1fr}.btnrow .wide{grid-column:1/-1}}
+.primary{background:var(--verm);color:#fff;border:none;border-radius:14px;padding:15px;font-size:16px;font-weight:900}
+.secondary{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:15px;font-size:16px;font-weight:900}
+.records-link{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:52px}
+.review{margin-top:22px}
+.review h2{font-size:16px;margin:0 0 10px}
+.revitem{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:9px;line-height:1.65}
+.revitem .w{font-family:"Shippori Mincho B1",serif;font-weight:800;font-size:20px}
+.revitem .r{color:var(--sub);font-size:13px;font-weight:700;margin-left:8px}
+.revitem .m{font-size:14.5px;margin-top:2px}
+.revitem .mark{float:right;font-weight:900}
+.revitem .mark.ok{color:var(--good)} .revitem .mark.ng{color:var(--bad)}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.searchbar input{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);
+  color:var(--ink);padding:12px 14px;font-size:16px;min-height:48px}
+.listcount{color:var(--sub);font-size:13.5px;font-weight:700;margin:0 2px 10px}
+.lvtag{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--gold);
+  border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.lvtag.l1{background:var(--good)} .lvtag.l3{background:var(--verm)}
+footer{margin-top:30px;text-align:center;color:var(--sub);font-size:12.5px;line-height:1.8}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- トップ -->
+  <section id="screen-top">
+    <div class="hero">
+      <span class="range">国語 ・ 中2まで</span>
+      <h1 class="serif">四字熟語クイズ</h1>
+      <p>意味・読み・一字穴埋め・例文の5タイプ。漢検にも出る定番を中心に、楽しく覚えよう。</p>
+      <div class="tiles" aria-hidden="true"><span>一</span><span>石</span><span>二</span><span>鳥</span></div>
+    </div>
+
+    <div class="example">
+      <h2>たとえば、こんな問題</h2>
+      <div class="ex-clues">
+        <span>一 ＿ 二 鳥</span><span class="arrow">→</span><span class="ans">石</span>
+        <span>一つのことで二つの利益</span>
+      </div>
+    </div>
+
+    <div class="countrow">
+      <span class="lbl">レベル</span>
+      <div class="seg" id="seg-level">
+        <button data-v="0" class="on">全部</button>
+        <button data-v="1">基礎</button>
+        <button data-v="2">標準</button>
+        <button data-v="3">発展</button>
+      </div>
+    </div>
+    <div class="countrow">
+      <span class="lbl">問題数</span>
+      <div class="seg" id="seg-count">
+        <button data-v="10" class="on">10問</button>
+        <button data-v="20">20問</button>
+        <button data-v="30">30問</button>
+      </div>
+    </div>
+
+    <div class="modes" id="modes"></div>
+
+    <button class="listbtn" id="open-list">📖 四字熟語一覧を見る（検索つき）</button>
+
+    <div class="howto">
+      <h2>遊び方</h2>
+      <ul>
+        <li>1問<b>10点</b>。ヒントを使うと選択肢が2つに減って<b>6点</b>になるよ。</li>
+        <li>答え合わせで<b>読み・意味・例文</b>がまとめて確認できる。</li>
+        <li>結果画面から<b>間違えた問題だけ</b>もう一度解ける。</li>
+        <li>基礎＝よく出る定番／標準＝中2・漢検3級あたり／発展＝漢検2級寄りの故事成語も。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- クイズ -->
+  <section id="screen-quiz" hidden>
+    <div class="topbar">
+      <button class="quit" id="quit">やめる</button>
+      <span class="qcount" id="qcount"></span>
+      <span class="score" id="score"></span>
+    </div>
+    <div class="progress"><i id="bar"></i></div>
+    <div class="qcard">
+      <span class="qtype" id="qtype"></span>
+      <div class="qmain" id="qmain"></div>
+      <div class="qsub" id="qsub"></div>
+      <div class="choices" id="choices"></div>
+      <div class="hintrow"><button class="hintbtn" id="hint">💡 ヒント（2択になる・6点）</button></div>
+      <div class="feedback" id="feedback" hidden></div>
+      <button class="nextbtn" id="next" hidden>つぎへ →</button>
+    </div>
+  </section>
+
+  <!-- 結果 -->
+  <section id="screen-result" hidden>
+    <div class="result">
+      <div class="big" id="r-big"></div>
+      <p class="msg" id="r-msg"></p>
+      <div class="stats">
+        <div class="stat"><b id="r-score"></b><span>スコア</span></div>
+        <div class="stat"><b id="r-correct"></b><span>正解</span></div>
+        <div class="stat"><b id="r-rate"></b><span>正答率</span></div>
+      </div>
+      <div class="btnrow">
+        <button class="primary wide" id="retry-wrong">間違えた問題だけもう一度</button>
+        <button class="secondary" id="again">同じモードでもう一度</button>
+        <button class="secondary" id="to-top">トップへ戻る</button>
+        <a class="secondary wide records-link" href="records.html">今日の成績を見る</a>
+      </div>
+    </div>
+    <div class="review">
+      <h2>ふりかえり</h2>
+      <div id="review-list"></div>
+    </div>
+  </section>
+
+  <!-- 一覧 -->
+  <section id="screen-list" hidden>
+    <div class="topbar">
+      <button class="quit" id="list-back">← 戻る</button>
+      <span class="qcount">四字熟語一覧</span>
+    </div>
+    <div class="searchbar">
+      <input id="search" type="search" placeholder="熟語・読み・意味で検索">
+      <div class="seg" id="seg-listlv">
+        <button data-v="0" class="on">全部</button>
+        <button data-v="1">基礎</button>
+        <button data-v="2">標準</button>
+        <button data-v="3">発展</button>
+      </div>
+    </div>
+    <p class="listcount" id="list-count"></p>
+    <div id="word-list"></div>
+  </section>
+
+  <footer>カサゴの勉強部屋 ・ 国語</footer>
+</div>
+
+<script>
+"use strict";
+/* データ: [熟語, 読み, 意味, 例文(___が空欄), レベル1-3, 類義グループ(任意)] */
+var DATA=[
+["一石二鳥","いっせきにちょう","一つのことで二つの利益を得ること","通学しながら単語を覚えれば___で効率がいい。",1],
+["一期一会","いちごいちえ","一生に一度の出会いを大切にすること","茶道では___の心を大切にする。",2],
+["以心伝心","いしんでんしん","言葉にしなくても気持ちが通じ合うこと","長年の相方とは___で通じ合える。",1],
+["一生懸命","いっしょうけんめい","力の限り努力すること","彼は___に練習に取り組んだ。",1,"effort"],
+["一朝一夕","いっちょういっせき","ごく短い時間","技術は___には身につかない。",2],
+["一目瞭然","いちもくりょうぜん","一目見ただけで明らかなこと","写真を見れば違いは___だ。",2],
+["一長一短","いっちょういったん","良い面も悪い面もあること","どの方法にも___がある。",1],
+["一進一退","いっしんいったい","進んだり退いたりしてはかどらないこと","試合は___の攻防が続いた。",2],
+["一喜一憂","いっきいちゆう","喜んだり心配したり気持ちが揺れること","結果に___せず落ち着こう。",2],
+["一刀両断","いっとうりょうだん","思い切ってはっきり決断すること","問題を___に解決した。",2],
+["一攫千金","いっかくせんきん","一度に大金を得ること","___を狙って宝くじを買った。",2],
+["一心同体","いっしんどうたい","心を一つにして結ばれていること","二人は___のように息が合う。",2],
+["一網打尽","いちもうだじん","一度に全部捕らえること","犯人グループを___にした。",2],
+["一日千秋","いちじつせんしゅう","一日が千年のように長く感じられること","結果の発表を___の思いで待った。",3],
+["一刻千金","いっこくせんきん","わずかな時間が非常に貴重なこと","試験直前は___だ。",3],
+["一発逆転","いっぱつぎゃくてん","一度の好機で形勢を逆転すること","最終回に___のホームランが出た。",1],
+["一触即発","いっしょくそくはつ","少しのきっかけで大事件になりそうな危険な状態","両国は___の緊張状態にある。",2],
+["一念発起","いちねんほっき","決心して物事を始めること","___して毎日勉強することにした。",2],
+["一騎当千","いっきとうせん","一人で千人に匹敵するほど強いこと","彼は___のつわものだ。",3],
+["一衣帯水","いちいたいすい","細い川や海を隔てて近接していること","日本と韓国は___の関係にある。",3],
+["一蓮托生","いちれんたくしょう","運命を共にすること","最後まで___で付き合う覚悟だ。",3],
+["一意専心","いちいせんしん","一つのことに心を集中すること","___に勉強に励んだ。",3,"focus"],
+["一心不乱","いっしんふらん","心を乱さず一つのことに集中すること","___に作業を続けた。",2,"focus"],
+["一罰百戒","いちばつひゃっかい","一人を罰して多くの人を戒めること","___の意味で厳しく処分した。",3],
+["一目十行","いちもくじゅうぎょう","一目で十行読むほど速く読むこと","彼は___の速さで本を読む。",3],
+["二者択一","にしゃたくいつ","二つのうち一つを選ぶこと","進路は___を迫られた。",2],
+["二束三文","にそくさんもん","非常に安い値段","古本を___で売った。",2],
+["二人三脚","ににんさんきゃく","二人が力を合わせて進むこと","夫婦で___で店を切り盛りする。",1],
+["三日坊主","みっかぼうず","飽きっぽく長続きしないこと","日記が___で終わってしまった。",1],
+["三者三様","さんしゃさんよう","人によってそれぞれ違うこと","休日の過ごし方は___だ。",2,"variety"],
+["三位一体","さんみいったい","三つのものが一つに結びつくこと","家庭・学校・地域が___となって支える。",2],
+["三寒四温","さんかんしおん","寒い日と暖かい日が繰り返されること","___で少しずつ春が近づく。",2],
+["三々五々","さんさんごご","少人数ずつばらばらに集まる様子","生徒たちは___に集まってきた。",3],
+["四面楚歌","しめんそか","周りが敵ばかりで助けがないこと","会議で___の状態になった。",2],
+["四苦八苦","しくはっく","非常に苦労すること","荷物を運ぶのに___した。",1],
+["四季折々","しきおりおり","季節ごとに変わる様子","___の花が庭を彩る。",2],
+["四捨五入","ししゃごにゅう","端数を切り捨てるか繰り上げること","小数点以下を___する。",1],
+["四角四面","しかくしめん","真面目すぎて融通がきかないこと","___なあいさつで場が固くなった。",3],
+["五里霧中","ごりむちゅう","どうすればよいか分からず迷うこと","捜索は___の状態だ。",2],
+["五臓六腑","ごぞうろっぷ","体の中全体","温かいスープが___にしみわたる。",3],
+["五分五分","ごぶごぶ","互角で勝敗が分からないこと","勝つ確率は___だ。",1],
+["六根清浄","ろっこんしょうじょう","心身を清らかにすること","山登りでは___と唱えながら歩く。",3],
+["七転八起","しちてんはっき","何度失敗しても立ち上がること","___の精神で挑戦を続ける。",2],
+["七転八倒","しちてんばっとう","苦しんでもがくこと","腹痛で___した。",3],
+["八方美人","はっぽうびじん","誰にでも愛想よく振る舞う人","彼は___で誰にでも優しい。",2],
+["八面六臂","はちめんろっぴ","一人で多くの活躍をすること","彼は___の活躍を見せた。",3],
+["九死一生","きゅうしいっしょう","危うく助かること","事故で___の思いをした。",2],
+["十人十色","じゅうにんといろ","人によって好みや考えが違うこと","味の好みは___だ。",1,"variety"],
+["十中八九","じっちゅうはっく","ほとんど確実なこと","___、明日は雨だろう。",2,"almost"],
+["百発百中","ひゃっぱつひゃくちゅう","狙いが必ず当たること","彼の予想は___だ。",1],
+["百戦錬磨","ひゃくせんれんま","多くの経験を積んで鍛えられていること","___のベテラン選手だ。",3],
+["百花繚乱","ひゃっかりょうらん","さまざまな花が咲き乱れること","庭は___で美しい。",3],
+["千載一遇","せんざいいちぐう","千年に一度の好機","___のチャンスを逃すな。",2],
+["千差万別","せんさばんべつ","さまざまに違いがあること","人の考え方は___だ。",2,"variety"],
+["千客万来","せんきゃくばんらい","客が大勢来ること","新しい店は___で大繁盛だ。",3],
+["千変万化","せんぺんばんか","さまざまに変化すること","空の雲は___する。",3],
+["大器晩成","たいきばんせい","大人物は遅く大成すること","彼は___型の選手だ。",2],
+["大同小異","だいどうしょうい","だいたい同じで少し違うこと","二つの案は___だ。",2],
+["大胆不敵","だいたんふてき","大胆で恐れないこと","___な作戦で勝利した。",2],
+["大義名分","たいぎめいぶん","行動の正当な理由","___を掲げて改革を進めた。",3],
+["大言壮語","たいげんそうご","大げさなことを言うこと","___ばかりで実行が伴わない。",3],
+["小春日和","こはるびより","晩秋から初冬の暖かい晴天","今日は___で散歩にぴったりだ。",2],
+["小心翼々","しょうしんよくよく","びくびくして用心深い様子","___と様子をうかがった。",3],
+["中途半端","ちゅうとはんぱ","どちらともつかず徹底しないこと","___な態度ではうまくいかない。",1],
+["前代未聞","ぜんだいみもん","今までに聞いたことがないほど珍しいこと","___の大事件が起きた。",2,"unprecedented"],
+["前途多難","ぜんとたなん","これから先に困難が多いこと","計画の前途は___だ。",2],
+["前途洋々","ぜんとようよう","将来が明るく開けていること","___たる未来が待っている。",2],
+["前人未到","ぜんじんみとう","まだ誰も到達していないこと","___の記録を打ち立てた。",2],
+["前後不覚","ぜんごふかく","前後のことが分からなくなること","疲れて___に眠った。",3],
+["前言撤回","ぜんげんてっかい","前に言ったことを取り消すこと","彼は___して謝った。",2],
+["後生大事","ごしょうだいじ","大切にしまっておくこと","手紙を___に保管している。",3],
+["右往左往","うおうさおう","あわててあちこち動き回ること","突然の知らせに人々は___した。",2],
+["東西南北","とうざいなんぼく","あらゆる方向","___から人が集まった。",1,"directions"],
+["天真爛漫","てんしんらんまん","飾り気がなく無邪気な様子","彼女は___な笑顔を見せる。",2],
+["天衣無縫","てんいむほう","自然で飾り気がないこと","彼の文章は___で美しい。",3],
+["天変地異","てんぺんちい","自然界の大変動","___に備えて防災訓練をする。",2],
+["天涯孤独","てんがいこどく","身寄りがなく一人ぼっち","彼は___の身となった。",3],
+["天下無双","てんかむそう","世に並ぶものがないほど優れていること","___の剣士と呼ばれた。",2,"best"],
+["天下一品","てんかいっぴん","世の中で一番優れていること","___の味わいだ。",3,"best"],
+["天罰覿面","てんばつてきめん","悪事の報いがすぐ現れること","嘘をついたら___でばれた。",3],
+["天地無用","てんちむよう","上下を逆にしてはいけないこと","箱には___と書かれている。",1],
+["地産地消","ちさんちしょう","地元で作ったものを地元で消費すること","___で新鮮な野菜を食べる。",1],
+["山紫水明","さんしすいめい","自然の景色が美しいこと","___の地で育った。",3,"scenery"],
+["風光明媚","ふうこうめいび","景色が美しいこと","___な湖畔の町を訪れた。",3,"scenery"],
+["風林火山","ふうりんかざん","状況に応じて行動を変えること","武田信玄の旗印は___だ。",3],
+["花鳥風月","かちょうふうげつ","自然の美しい景色や風物","___を愛でる心を大切にする。",3],
+["雪月花","せつげっか","自然の美しさの代表","___を楽しむ心のゆとりがほしい。",3],
+["春夏秋冬","しゅんかしゅうとう","四季を通して一年中","___、この店は営業している。",1],
+["春風駘蕩","しゅんぷうたいとう","のどかで穏やかな様子","___とした春の日だ。",3],
+["晴耕雨読","せいこううどく","晴れた日は耕し雨の日は読書する悠々自適な生活","引退後は___の暮らしをしたい。",3],
+["晴天霹靂","せいてんへきれき","突然起こる大事件や衝撃","その知らせは___だった。",3],
+["雲散霧消","うんさんむしょう","跡形もなく消えること","疑いは___した。",3],
+["雲泥の差","うんでいのさ","非常に大きな違い","二人の実力には___がある。",2],
+["電光石火","でんこうせっか","非常に素早いこと","___の速さで駆け抜けた。",2],
+["附和雷同","ふわらいどう","自分の考えなく他人に従うこと","___せず自分の意見を持とう。",3],
+["雨天決行","うてんけっこう","雨でも行うこと","運動会は___だ。",1],
+["朝三暮四","ちょうさんぼし","目先の違いにとらわれて本質を見失うこと","___な考えではだめだ。",3],
+["朝令暮改","ちょうれいぼかい","命令や決まりがすぐ変わること","ルールが___では困る。",3],
+["昼夜兼行","ちゅうやけんこう","昼も夜も休まず進むこと","___で工事を進めた。",3],
+["夜郎自大","やろうじだい","自分の力を知らず偉そうにすること","___にならず謙虚でいよう。",3],
+["日進月歩","にっしんげっぽ","日々進歩すること","科学技術は___で発展している。",2],
+["明鏡止水","めいきょうしすい","心が澄んで穏やかなこと","___の心で試合に臨む。",3],
+["明々白々","めいめいはくはく","非常にはっきりしていること","彼の無実は___だ。",3],
+["暗中模索","あんちゅうもさく","手がかりなく探り求めること","解決策を___している。",2],
+["栄枯盛衰","えいこせいすい","栄えたり衰えたりすること","歴史は___の繰り返しだ。",3,"decline"],
+["盛者必衰","じょうしゃひっすい","勢いのある者も必ず衰えること","___は世の常だ。",3,"decline"],
+["弱肉強食","じゃくにくきょうしょく","強い者が弱い者を犠牲にすること","自然界は___の世界だ。",2],
+["勇猛果敢","ゆうもうかかん","勇ましく思い切って行うこと","___に敵陣へ切り込んだ。",3],
+["勇気凛々","ゆうきりんりん","勇気が満ちあふれている様子","___と舞台に立った。",2],
+["安心立命","あんしんりつめい","心を安らかにして運命に任せること","___の境地に達した。",3],
+["無病息災","むびょうそくさい","病気せず健康なこと","___を祈ってお参りした。",2],
+["危機一髪","ききいっぱつ","非常に危険な瀬戸際","___のところで助かった。",1],
+["完全無欠","かんぜんむけつ","欠点が全くないこと","___な人間はいない。",2],
+["不言実行","ふげんじっこう","何も言わずに実行すること","彼は___の人だ。",2],
+["有言実行","ゆうげんじっこう","言ったことを実行すること","___で目標を達成した。",1],
+["不撓不屈","ふとうふくつ","困難に負けずくじけないこと","___の精神で乗り越えた。",3],
+["不眠不休","ふみんふきゅう","眠らず休まず働くこと","___で救助活動が続いた。",2],
+["不老不死","ふろうふし","老いず死なないこと","___の薬を探す物語だ。",2],
+["不可思議","ふかしぎ","理解できないほど不思議なこと","___な現象が起きた。",2],
+["不可抗力","ふかこうりょく","人の力では防げない力","地震は___だ。",2],
+["不倶戴天","ふぐたいてん","同じ空の下に生きられないほどの深い恨み","___の敵と対峙した。",3],
+["不即不離","ふそくふり","つかず離れずの関係","二人は___の距離を保つ。",3],
+["不偏不党","ふへんふとう","偏らず公平なこと","報道は___であるべきだ。",3,"fair"],
+["無我夢中","むがむちゅう","夢中になって我を忘れること","___で走り続けた。",1],
+["無理難題","むりなんだい","無理な注文や難しい問題","___を押し付けられた。",2],
+["無味乾燥","むみかんそう","味わいがなくつまらないこと","___な説明で眠くなった。",3],
+["無知蒙昧","むちもうまい","知識がなく愚かなこと","___な発言は慎もう。",3],
+["無為無策","むいむさく","何もせず対策がないこと","政府は___だと批判された。",3],
+["有象無象","うぞうむぞう","くだらない大勢の人","___が集まって騒いだ。",3],
+["有終の美","ゆうしゅうのび","最後までやり遂げて立派に終えること","___を飾って引退した。",3],
+["自由自在","じゆうじざい","思いのままにできること","英語を___に操る。",1],
+["自由奔放","じゆうほんぽう","束縛されず自由に振る舞うこと","彼女は___な性格だ。",2],
+["自業自得","じごうじとく","自分の行いの結果を自分で受けること","遅刻したのは___だ。",1],
+["自給自足","じきゅうじそく","必要なものを自分でまかなうこと","山村では___の生活を送る。",2],
+["自暴自棄","じぼうじき","やけになって投げやりになること","失敗して___になった。",2],
+["自画自賛","じがじさん","自分で自分をほめること","彼は自分の料理を___した。",2],
+["自問自答","じもんじとう","自分で問い自分で答えること","___を繰り返して考えた。",1],
+["自作自演","じさくじえん","自分で作って自分で演じること","事件は___だった。",2],
+["自力本願","じりきほんがん","自分の力で成し遂げること","___で合格を目指す。",2],
+["他力本願","たりきほんがん","他人の力に頼ること","___では成長できない。",2],
+["自己矛盾","じこむじゅん","自分の中で矛盾すること","彼の主張は___している。",2],
+["自己犠牲","じこぎせい","自分を犠牲にして他人のためにすること","___の精神で救助に当たった。",2],
+["他言無用","たごんむよう","他人に話してはいけないこと","この話は___だ。",2],
+["他山の石","たざんのいし","他人の失敗などを自分の教訓にすること","失敗談を___とする。",3],
+["人面獣心","じんめんじゅうしん","見た目は人間だが心は獣のように残酷なこと","___の悪党が捕まった。",3],
+["人海戦術","じんかいせんじゅつ","大人数で押し切る作戦","___で捜索を行った。",2],
+["人事不省","じんじふせい","意識がないこと","彼は___の状態で運ばれた。",3],
+["人跡未踏","じんせきみとう","人がまだ入ったことのないこと","___のジャングルを探検した。",3],
+["老若男女","ろうにゃくなんにょ","年齢や性別を問わずすべての人","___が楽しめる祭りだ。",2],
+["才色兼備","さいしょくけんび","才能と美貌を兼ね備えていること","彼女は___で人気がある。",2],
+["文武両道","ぶんぶりょうどう","学問と武道の両方に優れていること","___を目指して励む。",2],
+["学業成就","がくぎょうじょうじゅ","学業を成し遂げること","___を祈願した。",2],
+["粉骨砕身","ふんこつさいしん","力の限り努力すること","___して働いた。",3,"effort"],
+["刻苦勉励","こっくべんれい","苦労して勉強に励むこと","___して合格した。",3,"effort"],
+["蛍雪の功","けいせつのこう","苦労して勉強した成果","___あって合格した。",3],
+["切磋琢磨","せっさたくま","互いに励まし合って向上すること","仲間と___して成長する。",2],
+["切歯扼腕","せっしやくわん","悔しくて歯ぎしりすること","敗北に___した。",3],
+["我田引水","がでんいんすい","自分に都合よく言ったりしたりすること","___な解釈はやめよう。",3],
+["堅忍不抜","けんにんふばつ","じっと耐えて心を動かさないこと","___の意志で耐え抜いた。",3],
+["意志薄弱","いしはくじゃく","意志が弱いこと","___でダイエットが続かない。",2],
+["意気投合","いきとうごう","気持ちがぴったり合うこと","初対面で___した。",2],
+["意気揚々","いきようよう","得意で元気な様子","優勝して___と帰ってきた。",2],
+["意気消沈","いきしょうちん","元気をなくすこと","敗れて___した。",2],
+["意気軒昂","いきけんこう","意気込みが盛んなこと","___と出発した。",3],
+["意味深長","いみしんちょう","深い意味があること","___な言葉を残した。",3],
+["心機一転","しんきいってん","気持ちを切り替えること","___して新しい仕事を始めた。",2],
+["心頭滅却","しんとうめっきゃく","心を無にすれば苦しみも感じないこと","___すれば火もまた涼し。",3],
+["精神一到","せいしんいっとう","精神を集中すれば何事も成し遂げられること","___、何事か成らざらん。",3],
+["神出鬼没","しんしゅつきぼつ","自由自在に現れたり消えたりすること","怪盗は___だ。",2],
+["鬼面仏心","きめんぶっしん","怖い顔だが心は優しいこと","先生は___で生徒思いだ。",3],
+["針小棒大","しんしょうぼうだい","小さいことを大げさに言うこと","話を___に伝えた。",3],
+["虚々実々","きょきょじつじつ","駆け引きで相手を惑わすこと","___の駆け引きが続いた。",3],
+["虚心坦懐","きょしんたんかい","先入観なく素直に受け入れること","___に意見を聞く。",3],
+["真剣勝負","しんけんしょうぶ","本気で勝負すること","___で試合に臨む。",1],
+["誠心誠意","せいしんせいい","真心を込めること","___対応いたします。",2],
+["忠言逆耳","ちゅうげんぎゃくじ","忠告は耳に痛いこと","___だが受け入れよう。",3],
+["親切丁寧","しんせつていねい","親切で丁寧なこと","___な説明に感謝した。",1],
+["愛別離苦","あいべつりく","愛する人と別れる苦しみ","___を味わった。",3],
+["情状酌量","じょうじょうしゃくりょう","事情を考えて罪を軽くすること","___の余地がある。",3],
+["冷静沈着","れいせいちんちゃく","落ち着いて冷静なこと","___に判断した。",2],
+["冷汗三斗","れいかんさんと","非常に恥ずかしくて冷や汗が出ること","間違いに気づき___の思いをした。",3],
+["冷酷無情","れいこくむじょう","冷たく思いやりがないこと","___な仕打ちを受けた。",3],
+["沈思黙考","ちんしもっこう","静かに深く考えること","___して結論を出した。",3],
+["多種多様","たしゅたよう","種類が多くさまざまであること","___な商品が並ぶ。",2,"variety"],
+["多事多難","たじたなん","事件や困難が多いこと","___な一年だった。",3],
+["多芸多才","たげいたさい","多くの芸や才能があること","彼は___で何でもできる。",3],
+["少数精鋭","しょうすうせいえい","少人数だが優れていること","___のチームで挑む。",2],
+["富国強兵","ふこくきょうへい","国を富ませ兵を強くすること","明治政府は___を目指した。",2],
+["臨機応変","りんきおうへん","状況に応じて適切に対応すること","___に対応することが大切だ。",2,"flex"],
+["融通無碍","ゆうずうむげ","考えや行動が自由で滞らないこと","___な発想が求められる。",3,"flex"],
+["剛毅果断","ごうきかだん","意志が強く決断力があること","___なリーダーが率いた。",3],
+["決死覚悟","けっしかくご","死を覚悟すること","___で救助に向かった。",2],
+["悪戦苦闘","あくせんくとう","苦しみながら戦うこと","難問に___した。",2],
+["悪事千里","あくじせんり","悪事はすぐ広まること","___を走るという。",3],
+["悪口雑言","あっこうぞうごん","悪口を言い立てること","___を浴びせられた。",3],
+["悪逆無道","あくぎゃくむどう","非常に悪い行い","___な行為は許されない。",3],
+["善因善果","ぜんいんぜんか","良い行いには良い結果が伴うこと","___を信じて行動する。",3],
+["因果応報","いんがおうほう","行いの結果が自分に返ってくること","___という言葉がある。",2],
+["勧善懲悪","かんぜんちょうあく","善を勧め悪を懲らすこと","物語は___の結末だ。",3],
+["正々堂々","せいせいどうどう","正しく堂々としていること","___と勝負しよう。",1],
+["公明正大","こうめいせいだい","公平で正しいこと","___な選挙を行う。",3,"fair"],
+["公平無私","こうへいむし","公平で私心がないこと","___な判断が求められる。",3,"fair"],
+["私利私欲","しりしよく","自分の利益や欲望だけを考えること","___にとらわれてはいけない。",3],
+["滅私奉公","めっしほうこう","私を捨てて公のために尽くすこと","___の精神が求められた時代があった。",3],
+["義理人情","ぎりにんじょう","義理と人情を大切にすること","___に厚い人だ。",3],
+["温故知新","おんこちしん","古いことを学んで新しい知識を得ること","___の精神で歴史を学ぶ。",2],
+["臥薪嘗胆","がしんしょうたん","目的のために苦労に耐えること","___して復讐を果たした。",3],
+["呉越同舟","ごえつどうしゅう","仲の悪い者同士が同じ場所にいること","敵同士が___で協力した。",3],
+["漁夫の利","ぎょふのり","争いの間に第三者が利益を得ること","二人の争いで___を得た。",3],
+["画竜点睛","がりょうてんせい","最後の仕上げで全体が生きること","___を欠く作品だ。",3],
+["虎視眈々","こしたんたん","機会をうかがって狙っている様子","___とチャンスを待つ。",3],
+["竜頭蛇尾","りゅうとうだび","最初は勢いがよいが最後は振るわないこと","計画は___に終わった。",3],
+["馬耳東風","ばじとうふう","人の意見を聞き流すこと","忠告も___だ。",3],
+["馬鹿正直","ばかしょうじき","正直すぎること","___に本当のことを言った。",2],
+["鶏口牛後","けいこうぎゅうご","大きな集団の末端より小さな集団の長がよいこと","___の生き方を選んだ。",3],
+["牛飲馬食","ぎゅういんばしょく","大量に食べたり飲んだりすること","___して体を壊した。",3],
+["羊頭狗肉","ようとうくにく","見かけは立派だが中身が伴わないこと","___な商品に注意しよう。",3],
+["守株待兎","しゅしゅたいと","古い習慣にこだわって進歩がないこと","___では時代に取り残される。",3,"old"],
+["刻舟求剣","こくしゅうきゅうけん","状況が変わっても古い方法にこだわること","___な考えは改めよう。",3,"old"],
+["狐疑逡巡","こぎしゅんじゅん","疑って決断できないこと","___して機会を逃した。",3],
+["試行錯誤","しこうさくご","試しては失敗を繰り返して学ぶこと","___を繰り返して完成させた。",2],
+["取捨選択","しゅしゃせんたく","必要なものを選び不要なものを捨てること","情報を___する。",2],
+["整理整頓","せいりせいとん","きちんと片付けること","部屋を___した。",1],
+["空前絶後","くうぜんぜつご","過去にも将来にも例がないこと","___の大記録が生まれた。",3,"unprecedented"],
+["空理空論","くうりくうろん","実際には役立たない議論","___を並べても始まらない。",3],
+["海千山千","うみせんやません","経験豊かで悪賢いこと","彼は___の交渉人だ。",3],
+["山川草木","さんせんそうもく","自然のあらゆるもの","___に神が宿るという考え方がある。",3],
+["電光朝露","でんこうちょうろ","はかないことのたとえ","人の命は___だ。",3],
+["雨後春筍","うごのしゅんじゅん","物事が次々と現れること","新しい店が___のように増えた。",3],
+["明朗会計","めいろうかいけい","会計が公正ではっきりしていること","___で信頼を得ている。",2],
+["光彩陸離","こうさいりくり","光り輝いて美しいこと","___たる衣装に目を奪われた。",3],
+["栄耀栄華","えいようえいが","贅沢な暮らしをして栄えること","___を極めた貴族の生活だ。",3],
+["強行突破","きょうこうとっぱ","無理に押し切って進むこと","反対を___して計画を実行した。",2],
+["安穏無事","あんのんぶじ","穏やかで何事もないこと","___な毎日を送っている。",3],
+["危急存亡","ききゅうそんぼう","危うく存亡の瀬戸際","国は___の危機にあった。",3],
+["安全第一","あんぜんだいいち","安全を最も優先すること","工事現場では___だ。",1],
+["完全燃焼","かんぜんねんしょう","力を出し切ること","試合で___できた。",1],
+["不老長寿","ふろうちょうじゅ","老いずに長生きすること","___を願ってお参りした。",2],
+["不平不満","ふへいふまん","不平や不満","___を口にするばかりでは変わらない。",2],
+["無念無想","むねんむそう","心に何も思わないこと","___で座禅を組んだ。",3],
+["無為自然","むいしぜん","自然のままに任せること","___の生き方にあこがれる。",3],
+["自己中心","じこちゅうしん","自分のことだけを考えること","___な行動は迷惑だ。",1],
+["自己満足","じこまんぞく","自分だけが満足すること","___で終わらせず相手の反応を見よう。",2],
+["他人行儀","たにんぎょうぎ","よそよそしい態度","___なあいさつで距離を感じた。",3],
+["人心一新","じんしんいっしん","人々の気持ちが新しくなること","新体制で___を図った。",3],
+["才気煥発","さいきかんぱつ","才能があふれ出ること","___な若手作家が登場した。",3],
+["武運長久","ぶうんちょうきゅう","戦いの運が長く続くこと","出陣前に___を祈った。",3],
+["我武者羅","がむしゃら","向こう見ずに突き進むこと","___に走り続けた。",2],
+["意気衝天","いきしょうてん","意気込みが天を衝くほど盛んなこと","___の勢いで挑んだ。",3],
+["心身一如","しんしんいちにょ","心と体は一つであること","___を大切に生活する。",3],
+["精神統一","せいしんとういつ","心を一つに集中させること","試合前に___を図った。",2],
+["実践躬行","じっせんきゅうこう","自ら実践すること","言葉より___が大切だ。",3],
+["真骨頂","しんこっちょう","本当の姿や真価","彼の___はここから発揮される。",3],
+["冷暖自知","れいだんじち","自分で経験して初めて分かること","何事も___だ。",3],
+["多情多感","たじょうたかん","感情が豊かで移りやすいこと","___な年頃だ。",3],
+["万国共通","ばんこくきょうつう","世界中どこでも同じであること","笑顔は___の言葉だ。",2],
+["温厚篤実","おんこうとくじつ","穏やかで誠実なこと","___な人柄で信頼される。",3],
+["塞翁が馬","さいおうがうま","人生の幸不幸は予測できないこと","___という言葉がある。",3],
+["狐仮虎威","こかこい","他人の権威を借りて威張ること","___な態度は見透かされる。",3],
+["一子相伝","いっしそうでん","秘伝を子一人だけに伝えること","技は___で守られてきた。",3],
+["一波万波","いっぱばんぱ","一つの事件が次々と波及すること","その発言は___を呼んだ。",3],
+["三顧の礼","さんこのれい","礼を尽くして迎えること","___をもって迎えられた。",3],
+["四方八方","しほうはっぽう","あらゆる方向","___から声援が飛んだ。",2,"directions"],
+["五穀豊穣","ごこくほうじょう","穀物が豊かに実ること","___を祈って祭りを行う。",3],
+["七転八起","しちてんはっき","何度失敗しても立ち上がること","___の精神で挑戦を続ける。",2],
+["八方塞がり","はっぽうふさがり","どこにも逃げ道がないこと","___の状況に追い込まれた。",2],
+["九分九厘","くぶくりん","ほとんど確実なこと","___、成功するだろう。",3,"almost"],
+["百鬼夜行","ひゃっきやこう","悪者たちがはびこること","街は___の様相を呈した。",3],
+["万死一生","ばんしいっしょう","ほとんど助かる見込みがないこと","___の危機を脱した。",3],
+["前後左右","ぜんごさゆう","前後と左右","___を確認して進んだ。",1],
+["右顧左眄","うこさべん","周りを気にして決断できないこと","___して機会を逃した。",3],
+["上下左右","じょうげさゆう","上下と左右","___に動かして確認した。",1],
+["勇往邁進","ゆうおうまいしん","勇んで前へ進むこと","目標に向かって___する。",3],
+["不老不死","ふろうふし","老いず死なないこと","___の薬を探す物語だ。",2],
+["不倶戴天","ふぐたいてん","同じ空の下に生きられないほどの深い恨み","___の敵と対峙した。",3],
+["不即不離","ふそくふり","つかず離れずの関係","二人は___の距離を保つ。",3],
+["不偏不党","ふへんふとう","偏らず公平なこと","報道は___であるべきだ。",3,"fair"]
+];
+/* 重複除去（熟語が同じものは最初の1件だけ残す） */
+(function(){var seen={},out=[];DATA.forEach(function(d){if(!seen[d[0]]){seen[d[0]]=1;out.push(d);}});DATA=out;})();
+
+var MODES=[
+ {id:"mix",name:"ミックス",desc:"5タイプ全部入り。まずはこれ！",main:true,types:["meaning","reverse","fill","reading","example"]},
+ {id:"meaning",name:"意味・逆引き",desc:"熟語→意味、意味→熟語。意味をしっかり覚える。",types:["meaning","reverse"]},
+ {id:"fill",name:"穴埋め・例文",desc:"一字穴埋めと例文の空欄。漢検の四字熟語対策にも。",types:["fill","example"]},
+ {id:"reading",name:"読み方",desc:"熟語の読みを当てる。読み間違いやすいものを集中的に。",types:["reading"]}
+];
+var TYPE_LABEL={meaning:"意味当て",reverse:"逆引き",fill:"一字穴埋め",reading:"読み方",example:"例文穴埋め"};
+var LV_LABEL={1:"基礎",2:"標準",3:"発展"};
+
+var level=0,count=10,listLv=0;
+var quiz=null,currentMode=null;
+
+function $(id){return document.getElementById(id);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function pool(){return DATA.filter(function(d){return level===0||d[4]===level;});}
+function show(id){["screen-top","screen-quiz","screen-result","screen-list"].forEach(function(s){$(s).hidden=s!==id;});window.scrollTo(0,0);}
+
+function segInit(id,cb){
+  $(id).addEventListener("click",function(e){
+    var b=e.target.closest("button");if(!b)return;
+    Array.prototype.forEach.call($(id).children,function(x){x.classList.toggle("on",x===b);});
+    cb(parseInt(b.dataset.v,10));
+  });
+}
+segInit("seg-level",function(v){level=v;renderModes();});
+segInit("seg-count",function(v){count=v;});
+segInit("seg-listlv",function(v){listLv=v;renderList();});
+
+function renderModes(){
+  var n=pool().length;
+  $("modes").innerHTML=MODES.map(function(m){
+    return '<button class="mode'+(m.main?" main":"")+'" data-mode="'+m.id+'">'+
+      '<span class="t">'+esc(m.name)+'<span class="n">'+n+'語</span></span>'+
+      '<span class="d" style="display:block">'+esc(m.desc)+'</span></button>';
+  }).join("");
+}
+$("modes").addEventListener("click",function(e){
+  var b=e.target.closest("[data-mode]");if(!b)return;
+  startQuiz(MODES.filter(function(m){return m.id===b.dataset.mode;})[0]);
+});
+
+function distractors(entry,n,keyIdx){
+  var cands=DATA.filter(function(d){
+    if(d===entry)return false;
+    if(entry[5]&&d[5]===entry[5])return false;
+    if(d[keyIdx]===entry[keyIdx])return false;
+    return true;
+  });
+  cands.sort(function(a,b){
+    var sa=(a[4]===entry[4]?0:1),sb=(b[4]===entry[4]?0:1);
+    return sa-sb;
+  });
+  var near=shuffle(cands.slice(0,Math.max(24,n*8)));
+  var out=[],seen={};
+  seen[entry[keyIdx]]=1;
+  near.concat(shuffle(cands)).forEach(function(d){
+    if(out.length>=n)return;
+    if(seen[d[keyIdx]])return;
+    seen[d[keyIdx]]=1;out.push(d);
+  });
+  return out;
+}
+
+function makeQuestion(entry,type){
+  var q={entry:entry,type:type,choices:[],answer:0};
+  if(type==="meaning"){
+    var ds=distractors(entry,3,2);
+    q.choices=shuffle([entry].concat(ds)).map(function(d){return d[2];});
+    q.answer=q.choices.indexOf(entry[2]);
+  }else if(type==="reverse"||type==="example"){
+    var ds2=distractors(entry,3,0);
+    q.choices=shuffle([entry].concat(ds2)).map(function(d){return d[0];});
+    q.answer=q.choices.indexOf(entry[0]);
+  }else if(type==="reading"){
+    var ds3=distractors(entry,3,1);
+    q.choices=shuffle([entry].concat(ds3)).map(function(d){return d[1];});
+    q.answer=q.choices.indexOf(entry[1]);
+  }else if(type==="fill"){
+    var word=entry[0];
+    var positions=[];
+    for(var i=0;i<word.length;i++){if("の々".indexOf(word[i])<0)positions.push(i);}
+    var pos=positions[Math.floor(Math.random()*positions.length)];
+    q.pos=pos;
+    var correct=word[pos];
+    var wordSet={};DATA.forEach(function(d){wordSet[d[0]]=1;});
+    var kanjiPool=[];
+    DATA.forEach(function(d){for(var k=0;k<d[0].length;k++){var ch=d[0][k];if("の々".indexOf(ch)<0&&ch!==correct)kanjiPool.push(ch);}});
+    var picks=[],seen={};seen[correct]=1;
+    shuffle(kanjiPool).forEach(function(ch){
+      if(picks.length>=3||seen[ch])return;
+      var cand=word.slice(0,pos)+ch+word.slice(pos+1);
+      if(wordSet[cand])return;
+      seen[ch]=1;picks.push(ch);
+    });
+    q.choices=shuffle([correct].concat(picks));
+    q.answer=q.choices.indexOf(correct);
+  }
+  return q;
+}
+
+function startQuiz(mode,onlyEntries){
+  currentMode=mode;
+  var src=onlyEntries||shuffle(pool()).slice(0,Math.min(count,pool().length));
+  var types=shuffle(mode.types);
+  var qs=src.map(function(entry,i){
+    return makeQuestion(entry,types[i%types.length]);
+  });
+  quiz={qs:shuffle(qs),idx:0,score:0,results:[],answered:false,hintUsed:false};
+  show("screen-quiz");
+  renderQ();
+}
+
+function renderQ(){
+  var q=quiz.qs[quiz.idx],e=q.entry;
+  quiz.answered=false;quiz.hintUsed=false;
+  $("qcount").textContent=(quiz.idx+1)+" / "+quiz.qs.length+"問";
+  $("score").innerHTML=quiz.score+"点 <small>/ "+(quiz.qs.length*10)+"点</small>";
+  $("bar").style.width=(quiz.idx/quiz.qs.length*100)+"%";
+  $("qtype").textContent=TYPE_LABEL[q.type]+" ・ "+LV_LABEL[e[4]];
+  var main="",sub="",subLeft=false;
+  if(q.type==="meaning"){
+    main='<div class="qword">'+esc(e[0])+'</div>';
+    sub="この四字熟語の意味は？";
+  }else if(q.type==="reading"){
+    main='<div class="qword">'+esc(e[0])+'</div>';
+    sub="読み方は？";
+  }else if(q.type==="reverse"){
+    main='<div class="qtext">「'+esc(e[2])+'」</div>';
+    sub="この意味の四字熟語は？";subLeft=true;
+  }else if(q.type==="example"){
+    main='<div class="qtext">'+esc(e[3]).replace("___",'<span class="blank">＿＿＿＿</span>')+'</div>';
+    sub="空欄に入る四字熟語は？";subLeft=true;
+  }else if(q.type==="fill"){
+    var w=e[0],disp="";
+    for(var i=0;i<w.length;i++){disp+= i===q.pos?'<span class="blank">＿</span>':esc(w[i]);}
+    main='<div class="qword">'+disp+'</div>';
+    sub="意味："+esc(e[2])+"<br>空欄に入る漢字は？";
+  }
+  $("qmain").innerHTML=main;
+  $("qsub").innerHTML=sub;
+  $("qsub").className="qsub"+(subLeft?" left":"");
+  var big=(q.type==="reverse"||q.type==="example"||q.type==="fill");
+  $("choices").innerHTML=q.choices.map(function(c,i){
+    return '<button class="choice'+(big?" big":"")+'" data-i="'+i+'">'+esc(c)+'</button>';
+  }).join("");
+  $("feedback").hidden=true;
+  $("next").hidden=true;
+  var hb=$("hint");hb.disabled=false;hb.hidden=false;
+}
+$("choices").addEventListener("click",function(ev){
+  var b=ev.target.closest(".choice");if(!b||quiz.answered)return;
+  answer(parseInt(b.dataset.i,10));
+});
+$("hint").addEventListener("click",function(){
+  if(quiz.answered||quiz.hintUsed)return;
+  quiz.hintUsed=true;
+  var q=quiz.qs[quiz.idx];
+  var wrongs=shuffle(q.choices.map(function(_,i){return i;}).filter(function(i){return i!==q.answer;}));
+  wrongs.slice(0,2).forEach(function(i){
+    var btn=$("choices").children[i];btn.disabled=true;btn.style.visibility="hidden";
+  });
+  $("hint").disabled=true;
+});
+function answer(i){
+  quiz.answered=true;
+  var q=quiz.qs[quiz.idx],e=q.entry;
+  var ok=i===q.answer;
+  var pts=ok?(quiz.hintUsed?6:10):0;
+  quiz.score+=pts;
+  quiz.results.push({entry:e,type:q.type,ok:ok,pts:pts});
+  Array.prototype.forEach.call($("choices").children,function(btn,j){
+    btn.disabled=true;btn.style.visibility="";
+    if(j===q.answer)btn.classList.add("right");
+    else if(j===i)btn.classList.add("wrong");
+  });
+  $("hint").hidden=true;
+  var fb=$("feedback");
+  fb.className="feedback "+(ok?"good":"bad");
+  fb.innerHTML='<div class="verdict">'+(ok?"⭕ 正解！ +"+pts+"点":"❌ 残念…")+'</div>'+
+    '<div class="ansline">'+esc(e[0])+'<small>'+esc(e[1])+'</small></div>'+
+    '<p>'+esc(e[2])+'</p>'+
+    '<p class="ex">例文：'+esc(e[3].replace("___",e[0]))+'</p>';
+  fb.hidden=false;
+  $("score").innerHTML=quiz.score+"点 <small>/ "+(quiz.qs.length*10)+"点</small>";
+  $("bar").style.width=((quiz.idx+1)/quiz.qs.length*100)+"%";
+  var nx=$("next");
+  nx.textContent=quiz.idx+1>=quiz.qs.length?"結果を見る →":"つぎへ →";
+  nx.hidden=false;
+  nx.focus();
+}
+$("next").addEventListener("click",function(){
+  quiz.idx++;
+  if(quiz.idx>=quiz.qs.length)showResult();
+  else renderQ();
+});
+$("quit").addEventListener("click",function(){show("screen-top");});
+
+function recordStudy(){
+  try{
+    if(!quiz||quiz.recorded)return;
+    quiz.recorded=true;
+    var now=new Date();
+    var pad=function(n){return (n<10?"0":"")+n;};
+    var today=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    var store=null;
+    try{store=JSON.parse(localStorage.getItem("kasago_study_v1")||"null");}catch(e){store=null;}
+    if(!store||typeof store!=="object"||Array.isArray(store))store={};
+    if(!store.days||typeof store.days!=="object"||Array.isArray(store.days))store.days={};
+    if(!store.days[today]||typeof store.days[today]!=="object")store.days[today]={};
+    var day=store.days[today];
+    if(!day.quizzes||typeof day.quizzes!=="object"||Array.isArray(day.quizzes))day.quizzes={};
+    var rec=day.quizzes.yojijukugo;
+    if(!rec||typeof rec!=="object"||Array.isArray(rec))rec={};
+    rec.title="四字熟語クイズ";
+    rec.plays=(Number(rec.plays)||0)+1;
+    rec.correct=Number(rec.correct)||0;
+    rec.total=Number(rec.total)||0;
+    if(!rec.fields||typeof rec.fields!=="object"||Array.isArray(rec.fields))rec.fields={};
+    quiz.results.forEach(function(r){
+      var field=LV_LABEL[r.entry[4]];
+      if(!field)return;
+      if(!rec.fields[field]||typeof rec.fields[field]!=="object")rec.fields[field]={correct:0,total:0};
+      rec.fields[field].correct=(Number(rec.fields[field].correct)||0)+(r.ok?1:0);
+      rec.fields[field].total=(Number(rec.fields[field].total)||0)+1;
+      rec.correct+=r.ok?1:0;
+      rec.total+=1;
+    });
+    day.quizzes.yojijukugo=rec;
+    localStorage.setItem("kasago_study_v1",JSON.stringify(store));
+  }catch(e){/* 記録に失敗してもクイズは止めない */}
+}
+
+function showResult(){
+  recordStudy();
+  show("screen-result");
+  var total=quiz.qs.length*10;
+  var correct=quiz.results.filter(function(r){return r.ok;}).length;
+  var rate=Math.round(correct/quiz.qs.length*100);
+  $("r-big").textContent=quiz.score+" / "+total+"点";
+  $("r-score").textContent=quiz.score+"点";
+  $("r-correct").textContent=correct+" / "+quiz.qs.length+"問";
+  $("r-rate").textContent=rate+"%";
+  var msg;
+  if(rate===100)msg="全問正解！四字熟語マスターだね。この調子で発展レベルにも挑戦してみよう。";
+  else if(rate>=80)msg="すごい！かなり覚えてる。間違えたものだけ復習すれば完璧に近づくよ。";
+  else if(rate>=60)msg="いい感じ！ふりかえりで意味と例文を確認して、もう一度解いてみよう。";
+  else if(rate>=40)msg="ここから伸びるよ。間違えた問題だけの復習が一番効く！";
+  else msg="大丈夫、最初はみんなこんなもの。一覧で意味を見てから再挑戦してみよう。";
+  $("r-msg").textContent=msg;
+  var wrong=quiz.results.filter(function(r){return !r.ok;});
+  $("retry-wrong").hidden=wrong.length===0;
+  $("review-list").innerHTML=quiz.results.map(function(r){
+    var e=r.entry;
+    return '<div class="revitem"><span class="mark '+(r.ok?"ok":"ng")+'">'+(r.ok?"⭕":"❌")+'</span>'+
+      '<span class="w">'+esc(e[0])+'</span><span class="r">'+esc(e[1])+'</span>'+
+      '<span class="lvtag l'+e[4]+'">'+LV_LABEL[e[4]]+'</span>'+
+      '<div class="m">'+esc(e[2])+'</div></div>';
+  }).join("");
+}
+$("retry-wrong").addEventListener("click",function(){
+  var wrong=quiz.results.filter(function(r){return !r.ok;}).map(function(r){return r.entry;});
+  if(wrong.length)startQuiz(currentMode,shuffle(wrong));
+});
+$("again").addEventListener("click",function(){startQuiz(currentMode);});
+$("to-top").addEventListener("click",function(){show("screen-top");});
+
+/* 一覧 */
+$("open-list").addEventListener("click",function(){show("screen-list");renderList();});
+$("list-back").addEventListener("click",function(){show("screen-top");});
+$("search").addEventListener("input",renderList);
+function renderList(){
+  var kw=$("search").value.trim();
+  var rows=DATA.filter(function(d){
+    if(listLv!==0&&d[4]!==listLv)return false;
+    if(!kw)return true;
+    return d[0].indexOf(kw)>=0||d[1].indexOf(kw)>=0||d[2].indexOf(kw)>=0;
+  });
+  $("list-count").textContent=rows.length+"語";
+  $("word-list").innerHTML=rows.map(function(d){
+    return '<div class="revitem"><span class="w">'+esc(d[0])+'</span><span class="r">'+esc(d[1])+'</span>'+
+      '<span class="lvtag l'+d[4]+'">'+LV_LABEL[d[4]]+'</span>'+
+      '<div class="m">'+esc(d[2])+'</div>'+
+      '<div class="m" style="color:var(--sub)">'+esc(d[3].replace("___",d[0]))+'</div></div>';
+  }).join("")||'<p class="listcount">見つからなかったよ。検索ワードを変えてみて。</p>';
+}
+
+renderModes();
+</script>
+</body>
+</html>

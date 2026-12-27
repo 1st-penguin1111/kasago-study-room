@@ -161,6 +161,8 @@ input{font-family:inherit}
 .bigbtn{border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:900}
 .bigbtn.primary{background:var(--verm);color:#fff;box-shadow:0 6px 18px rgba(199,62,46,.35)}
 .bigbtn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+a.bigbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:56px}
+@media(min-width:620px){.result-btns .records-link{grid-column:1/-1}}
 
 /* ---------- word list ---------- */
 .listhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
@@ -299,6 +301,7 @@ input{font-family:inherit}
     <div class="result-btns">
       <button class="bigbtn primary" id="btn-retry">もう一度挑戦する</button>
       <button class="bigbtn ghost" id="btn-top">モード選択に戻る</button>
+      <a class="bigbtn ghost records-link" href="records.html">今日の成績を見る</a>
     </div>
   </section>
 
@@ -858,7 +861,7 @@ function show(id){
 })();
 
 var state = {mode:"all", count:10, questions:[], idx:0, score:0, correct:0,
-             cluesShown:2, answered:false, history:[]};
+             cluesShown:2, answered:false, history:[], recorded:false};
 
 $("count-seg").addEventListener("click",function(e){
   var b=e.target.closest("button[data-count]"); if(!b) return;
@@ -887,7 +890,7 @@ function distractors(word){
 function startQuiz(mode){
   state.mode=mode;
   state.questions=shuffle(poolFor(mode)).slice(0,state.count);
-  state.idx=0; state.score=0; state.correct=0; state.history=[];
+  state.idx=0; state.score=0; state.correct=0; state.history=[]; state.recorded=false;
   show("screen-quiz");
   renderQuestion();
 }
@@ -992,7 +995,40 @@ $("btn-quit").addEventListener("click",function(){ show("screen-start"); });
 $("btn-top").addEventListener("click",function(){ show("screen-start"); });
 $("btn-retry").addEventListener("click",function(){ startQuiz(state.mode); });
 
+/* 今日の成績を端末に記録する（失敗してもクイズは止めない） */
+function saveStudyRecord(){
+  try{
+    var d=new Date();
+    function pad(n){ return (n<10?"0":"")+n; }
+    var dateKey=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    var data=null;
+    try{ data=JSON.parse(localStorage.getItem("kasago_study_v1")); }catch(e){ data=null; }
+    if(!data || typeof data!=="object" || Array.isArray(data)) data={};
+    if(!data.days || typeof data.days!=="object" || Array.isArray(data.days)) data.days={};
+    var day=data.days[dateKey];
+    if(!day || typeof day!=="object" || Array.isArray(day)) day=data.days[dateKey]={};
+    if(!day.quizzes || typeof day.quizzes!=="object" || Array.isArray(day.quizzes)) day.quizzes={};
+    var quiz=day.quizzes["geography-words"];
+    if(!quiz || typeof quiz!=="object" || Array.isArray(quiz)) quiz=day.quizzes["geography-words"]={};
+    function num(v){ return (typeof v==="number" && isFinite(v)) ? v : 0; }
+    quiz.title="地理の重要ワードクイズ";
+    quiz.plays=num(quiz.plays)+1;
+    quiz.correct=num(quiz.correct)+state.correct;
+    quiz.total=num(quiz.total)+state.questions.length;
+    if(!quiz.fields || typeof quiz.fields!=="object" || Array.isArray(quiz.fields)) quiz.fields={};
+    state.history.forEach(function(h){
+      var name=GROUP_NAME[h.word.group] || h.word.era || "その他";
+      var f=quiz.fields[name];
+      if(!f || typeof f!=="object" || Array.isArray(f)) f=quiz.fields[name]={};
+      f.correct=num(f.correct)+(h.ok?1:0);
+      f.total=num(f.total)+1;
+    });
+    localStorage.setItem("kasago_study_v1", JSON.stringify(data));
+  }catch(e){ /* 記録できなくても結果画面はそのまま出す */ }
+}
+
 function renderResult(){
+  if(!state.recorded){ state.recorded=true; saveStudyRecord(); }
   var total=state.questions.length, max=total*3;
   $("final-score").textContent=state.score;
   $("final-max").textContent=max;

@@ -137,9 +137,10 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 .rev .ox.ok{color:var(--good)} .rev .ox.ng{color:var(--bad)}
 .result-btns{display:grid;gap:11px;margin-top:22px}
 @media(min-width:620px){.result-btns{grid-template-columns:1fr 1fr}}
-.bigbtn{border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:900}
+.bigbtn{display:block;text-align:center;text-decoration:none;border:none;border-radius:15px;padding:15px;font-size:17px;font-weight:900}
 .bigbtn.primary{background:var(--verm);color:#fff;box-shadow:0 6px 18px rgba(199,62,46,.35)}
 .bigbtn.ghost{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+@media(min-width:620px){.result-btns .bigbtn.records{grid-column:1/-1}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -231,6 +232,7 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
     <div class="result-btns">
       <button class="bigbtn primary" id="btn-retry">もう一度挑戦する</button>
       <button class="bigbtn ghost" id="btn-top">モード選択に戻る</button>
+      <a class="bigbtn ghost records" href="records.html">今日の成績を見る</a>
     </div>
   </section>
 </div>
@@ -672,7 +674,44 @@ function answer(chosen, btn){
   setTimeout(function(){ $("answer").scrollIntoView({behavior:"smooth", block:"nearest"}); }, 60);
 }
 
+// 成績を localStorage（kasago_study_v1）に今日の日付で記録する。
+// 既存の記録があれば加算し、記録に失敗してもクイズは止めない。
+function saveRecord(){
+  try{
+    var num = function(v){ return (typeof v === "number" && isFinite(v)) ? v : 0; };
+    var now = new Date();
+    var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+    var date = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    var data = null;
+    try{ data = JSON.parse(localStorage.getItem("kasago_study_v1")); }catch(e){ data = null; }
+    if(!data || typeof data !== "object") data = {};
+    if(!data.days || typeof data.days !== "object") data.days = {};
+    var day = data.days[date];
+    if(!day || typeof day !== "object"){ day = {quizzes:{}}; data.days[date] = day; }
+    if(!day.quizzes || typeof day.quizzes !== "object") day.quizzes = {};
+    var q = day.quizzes["history-people"];
+    if(!q || typeof q !== "object"){
+      q = {title:"歴史人物クイズ", plays:0, correct:0, total:0, fields:{}};
+      day.quizzes["history-people"] = q;
+    }
+    q.title = "歴史人物クイズ";
+    q.plays = num(q.plays) + 1;
+    q.correct = num(q.correct) + state.score;
+    q.total = num(q.total) + state.questions.length;
+    if(!q.fields || typeof q.fields !== "object") q.fields = {};
+    state.results.forEach(function(r){
+      var era = r.person.era;
+      var f = q.fields[era];
+      if(!f || typeof f !== "object"){ f = {correct:0, total:0}; q.fields[era] = f; }
+      f.total = num(f.total) + 1;
+      f.correct = num(f.correct) + (r.ok ? 1 : 0);
+    });
+    localStorage.setItem("kasago_study_v1", JSON.stringify(data));
+  }catch(e){ /* 記録に失敗してもクイズは止めない */ }
+}
+
 function showResult(){
+  saveRecord();
   show("screen-result");
   var total = state.questions.length, score = state.score;
   $("final-score").textContent = score;
