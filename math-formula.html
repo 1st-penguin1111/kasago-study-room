@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<title>数学 公式当てクイズ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f7; --card:#ffffff; --ink:#17233b; --sub:#5d6b82; --line:#d7e0ea;
+  --navy:#16305e; --navy2:#0d1f42; --yellow:#ffc61a; --yellow-ink:#5a4300;
+  --accent:#e4572e; --good:#178a50; --good-bg:#e2f5e9; --bad:#c93a2e; --bad-bg:#fdeae7;
+  --chip:#e6edf5; --shadow:0 10px 28px rgba(13,31,66,.15); --fig:#16305e;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0d1420; --card:#182233; --ink:#eef2fa; --sub:#a3b0c6; --line:#2a3850;
+    --navy:#8fb0ec; --chip:#202e47; --good-bg:#123524; --bad-bg:#3d1d1a;
+    --shadow:0 10px 28px rgba(0,0,0,.45); --fig:#c9d8f5; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 44px}
+.round{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif}
+.hero{background:linear-gradient(155deg,var(--navy2) 0%,#16305e 58%,#1d4e79 130%);color:#fff;
+  border-radius:24px;padding:24px 20px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero .range{display:inline-block;background:var(--yellow);color:var(--yellow-ink);font-weight:900;
+  font-size:12.5px;padding:4px 12px;border-radius:999px;letter-spacing:.06em}
+.hero h1{margin:12px 0 6px;font-size:clamp(27px,7.4vw,42px);line-height:1.28;font-weight:800}
+.hero h1 .y{color:var(--yellow)}
+.hero p{margin:0;color:#cfdcf2;font-size:14.5px;line-height:1.75;max-width:34em}
+.hero .stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.hero .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  border-radius:13px;padding:8px 12px}
+.hero .stat b{display:block;font-size:18px;line-height:1.25}
+.hero .stat span{font-size:11px;color:#c3d2ee;font-weight:700}
+.hero .deco{position:absolute;right:10px;top:30px;font-family:"M PLUS Rounded 1c",sans-serif;
+  font-weight:800;color:rgba(255,255,255,.15);font-size:15px;line-height:2;text-align:right;
+  transform:rotate(6deg);pointer-events:none}
+.sec{margin-top:22px}
+.sec h2{margin:0 0 10px;font-size:15.5px;font-weight:900}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}
+.cat{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:13px 14px;min-height:64px;box-shadow:0 3px 10px rgba(13,31,66,.05)}
+.cat .t{font-size:15.5px;font-weight:900;line-height:1.4}
+.cat .d{margin-top:3px;font-size:12px;color:var(--sub);line-height:1.55}
+.cat.on{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
+.seg{display:flex;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:none;color:var(--sub);font-weight:900;font-size:15px;
+  border-radius:999px;padding:9px 4px;min-height:46px;line-height:1.3}
+.seg button.on{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){ .seg button.on{background:#31579e} }
+.startbtn{width:100%;margin-top:26px;border:none;border-radius:18px;padding:19px;
+  background:linear-gradient(180deg,#ffd94d,#ffb800);color:#4a3600;
+  font-size:21px;font-weight:800;box-shadow:0 8px 20px rgba(255,184,0,.35)}
+.startbtn:active{transform:translateY(2px)}
+.startbtn:disabled{opacity:.45;box-shadow:none}
+.linkbtn{width:100%;margin-top:12px;border:1.5px solid var(--line);border-radius:18px;padding:14px;
+  background:var(--card);font-size:15.5px;font-weight:900;min-height:52px}
+a.linkbtn{display:flex;align-items:center;justify-content:center;text-align:center;
+  text-decoration:none;color:inherit}
+.note{margin-top:14px;font-size:12.5px;color:var(--sub);line-height:1.7;text-align:center}
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qhead .pill{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-weight:900;font-size:14px;white-space:nowrap}
+.qhead .pill b{font-variant-numeric:tabular-nums}
+.qhead .sp{flex:1}
+.iconbtn{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  min-width:46px;min-height:46px;font-size:15px;font-weight:900;padding:6px 13px}
+.bar{height:10px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb800,#e4572e);
+  border-radius:999px;transition:width .35s ease}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+  padding:22px 18px 20px;box-shadow:var(--shadow);text-align:center}
+.qcard .catlabel{display:inline-block;background:var(--chip);color:var(--navy);
+  font-size:12px;font-weight:900;padding:4px 12px;border-radius:999px}
+.qtext{margin:14px 0 4px;font-size:clamp(19px,5.2vw,24px);font-weight:900;line-height:1.65}
+.qtext .f{font-family:"M PLUS Rounded 1c",sans-serif;color:var(--accent)}
+.figbox{margin:12px auto 2px;max-width:340px}
+.figbox svg{width:100%;height:auto;display:block}
+.choices{display:grid;gap:10px;margin-top:16px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:15px 16px;font-size:17px;font-weight:800;text-align:left;min-height:58px;line-height:1.5;
+  font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif}
+.choice:active{transform:translateY(1px)}
+.choice.good{border-color:var(--good);background:var(--good-bg)}
+.choice.bad{border-color:var(--bad);background:var(--bad-bg)}
+.choice.dim{opacity:.45}
+.choice:disabled{cursor:default}
+.hintrow{display:flex;justify-content:center;margin-top:14px}
+.hintbtn{background:none;border:1.5px dashed var(--sub);color:var(--sub);border-radius:999px;
+  padding:9px 18px;font-weight:900;font-size:13.5px;min-height:44px}
+.hintbtn:disabled{opacity:.4}
+.feedback{margin-top:16px;border-radius:18px;padding:16px;text-align:left;line-height:1.75}
+.feedback.ok{background:var(--good-bg)}
+.feedback.ng{background:var(--bad-bg)}
+.feedback .head{font-size:19px;font-weight:900;margin-bottom:4px}
+.feedback .ans{font-weight:900;font-size:16.5px}
+.feedback .exp{font-size:14.5px;margin-top:4px}
+.nextbtn{width:100%;margin-top:14px;border:none;border-radius:16px;padding:16px;
+  background:var(--navy);color:#fff;font-size:18px;font-weight:900;min-height:58px}
+@media (prefers-color-scheme:dark){ .nextbtn{background:#31579e} }
+.result{text-align:center}
+.result .rank{font-size:clamp(26px,7vw,38px);font-weight:800;line-height:1.35;margin:8px 0 6px}
+.result .msg{color:var(--sub);font-size:14.5px;line-height:1.75;max-width:32em;margin:0 auto}
+.cells{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:20px 0 4px}
+.cell{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px 8px}
+.cell b{display:block;font-size:23px;font-family:"M PLUS Rounded 1c",sans-serif}
+.cell span{font-size:12px;color:var(--sub);font-weight:700}
+.fieldres{margin-top:16px;text-align:left}
+.fieldres h3{font-size:15px;font-weight:900;margin:0 0 8px}
+.frow{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);
+  border-radius:13px;padding:10px 13px;margin-bottom:8px;font-size:14px;font-weight:700}
+.frow .nm{flex:1}
+.frow .fbar{width:96px;height:9px;background:var(--chip);border-radius:999px;overflow:hidden;flex:none}
+.frow .fbar i{display:block;height:100%;background:var(--good);border-radius:999px}
+.frow .fbar i.low{background:var(--bad)}
+.review{margin-top:22px;text-align:left}
+.review h3{font-size:15.5px;font-weight:900;margin:0 0 10px}
+.rev{background:var(--card);border:1.5px solid var(--line);border-radius:15px;padding:13px 15px;margin-bottom:9px}
+.rev .rq{font-weight:900;font-size:15px;line-height:1.6}
+.rev .ra{margin-top:3px;font-size:14px;font-weight:800;color:var(--good)}
+.rev .ra.ng{color:var(--bad)}
+.rev .re{margin-top:3px;font-size:13.5px;color:var(--sub);line-height:1.65}
+.rev .figbox{max-width:240px;margin:8px 0 0}
+.search{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;
+  font-size:16px;background:var(--card);color:var(--ink);font-family:inherit;min-height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chipbtn{border:1.5px solid var(--line);background:var(--card);border-radius:999px;
+  padding:8px 14px;font-weight:900;font-size:13.5px;min-height:42px}
+.chipbtn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (prefers-color-scheme:dark){ .chipbtn.on{background:#31579e} }
+.listcount{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="screen-top">
+  <div class="hero">
+    <div class="deco">y = ax + b<br>S = πr²<br>∠a = ∠b</div>
+    <span class="range">中学2年まで</span>
+    <h1 class="round">数学 <span class="y">公式当て</span>クイズ</h1>
+    <p>公式を当てる問題と、数学の重要ワードの問題をミックス。対頂角や同位角は図を見て「どこが・どんな性質か」まで確認できるよ。</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-total">-</b><span>全問題</span></div>
+      <div class="stat"><b>6分野</b><span>公式＋ワード</span></div>
+      <div class="stat"><b>図つき</b><span>角度・図形</span></div>
+    </div>
+  </div>
+  <div class="sec">
+    <h2>モード</h2>
+    <div class="cats" id="mode-cats"></div>
+  </div>
+  <div class="sec">
+    <h2>問題数</h2>
+    <div class="seg" id="count-seg">
+      <button data-n="10" class="on">10問</button>
+      <button data-n="20">20問</button>
+      <button data-n="30">30問</button>
+    </div>
+  </div>
+  <button class="startbtn round" id="start-btn">スタート！</button>
+  <button class="linkbtn" id="list-btn">📖 公式・ワード一覧を見る</button>
+  <a class="linkbtn" href="records.html">📊 今日の成績を見る</a>
+  <p class="note">ヒントを使うと選択肢が2つに減るけど、得点は10点→6点になるよ。</p>
+</div>
+
+<div id="screen-quiz" hidden>
+  <div class="qhead">
+    <span class="pill"><b id="q-now">1</b> / <b id="q-total">10</b>問</span>
+    <span class="pill">⭐ <b id="q-score">0</b>点</span>
+    <span class="sp"></span>
+    <button class="iconbtn" id="quit-btn">やめる</button>
+  </div>
+  <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+  <div class="qcard">
+    <span class="catlabel" id="q-cat"></span>
+    <div class="qtext" id="q-text"></div>
+    <div class="figbox" id="q-fig"></div>
+  </div>
+  <div class="choices" id="q-choices"></div>
+  <div class="hintrow"><button class="hintbtn" id="hint-btn">💡 ヒント（2択になる・6点）</button></div>
+  <div id="q-feedback"></div>
+</div>
+
+<div id="screen-result" hidden>
+  <div class="result">
+    <span style="display:inline-block;background:var(--yellow);color:var(--yellow-ink);font-weight:900;font-size:12.5px;padding:4px 12px;border-radius:999px">結果</span>
+    <div class="rank round" id="r-rank"></div>
+    <p class="msg" id="r-msg"></p>
+    <div class="cells" id="r-cells"></div>
+    <div class="fieldres" id="r-fields"></div>
+    <button class="startbtn round" id="retry-wrong-btn">間違えた問題だけ再挑戦</button>
+    <button class="linkbtn" id="again-btn">もう一度プレイ</button>
+    <a class="linkbtn" href="records.html">📊 今日の成績を見る</a>
+    <button class="linkbtn" id="back-top-btn">トップに戻る</button>
+    <div class="review" id="r-review"></div>
+  </div>
+</div>
+
+<div id="screen-list" hidden>
+  <div class="qhead">
+    <span class="pill">📖 公式・ワード一覧</span>
+    <span class="sp"></span>
+    <button class="iconbtn" id="list-back-btn">戻る</button>
+  </div>
+  <input class="search" id="list-search" type="search" placeholder="検索（例：対頂角、一次関数、確率）">
+  <div class="chips" id="list-chips"></div>
+  <div class="listcount" id="list-count"></div>
+  <div id="list-items"></div>
+</div>
+
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const FIELDS={
+  num:"数と式・方程式",
+  func:"関数",
+  fig:"図形の面積・体積",
+  geom:"図形の性質・角度",
+  data:"データ・確率",
+  word:"重要ワード"
+};
+const FIGC="var(--fig)", ACC="#e4572e", YEL="#ffc61a";
+function svg(inner){return '<svg viewBox="0 0 300 190" role="img" aria-label="図形の図">'+inner+'</svg>';}
+function line(x1,y1,x2,y2,w){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+FIGC+'" stroke-width="'+(w||3)+'" stroke-linecap="round"/>';}
+function arc(cx,cy,r,a1,a2,fill){
+  const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy-r*Math.sin(a*Math.PI/180)];
+  const q1=p(a1),q2=p(a2);
+  const large=Math.abs(a2-a1)>180?1:0, sweep=(a2>a1)?0:1;
+  if(fill)return '<path d="M'+cx+' '+cy+' L'+q1[0].toFixed(1)+' '+q1[1].toFixed(1)+' A'+r+' '+r+' 0 '+large+' '+sweep+' '+q2[0].toFixed(1)+' '+q2[1].toFixed(1)+' Z" fill="'+fill+'" opacity="0.55"/>';
+  return '<path d="M'+q1[0].toFixed(1)+' '+q1[1].toFixed(1)+' A'+r+' '+r+' 0 '+large+' '+sweep+' '+q2[0].toFixed(1)+' '+q2[1].toFixed(1)+'" fill="none" stroke="'+ACC+'" stroke-width="3.5"/>';
+}
+function label(x,y,t,c){return '<text x="'+x+'" y="'+y+'" font-size="17" font-weight="900" fill="'+(c||ACC)+'" text-anchor="middle" font-family="M PLUS Rounded 1c,sans-serif">'+t+'</text>';}
+const FIGS={
+  taichokaku:()=>svg(
+    arc(150,95,34,25,155,YEL)+arc(150,95,34,205,335,YEL)+
+    line(45,140,255,50)+line(45,50,255,140)+
+    label(150,52,"a")+label(150,156,"b")),
+  doiikaku:()=>svg(
+    arc(105,60,30,0,115,YEL)+arc(105,130,30,0,115,YEL)+
+    line(30,60,275,60)+line(30,130,275,130)+line(70,165,140,25)+
+    label(142,50,"a")+label(142,120,"b")),
+  sakkaku:()=>svg(
+    arc(105,60,30,180,295,YEL)+arc(105,130,30,0,115,YEL)+
+    line(30,60,275,60)+line(30,130,275,130)+line(70,165,140,25)+
+    label(62,88,"a")+label(142,120,"b")),
+  sankaku:()=>svg(
+    '<polygon points="60,155 240,155 110,45" fill="none" stroke="'+FIGC+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+    arc(60,155,30,0,63)+arc(240,155,30,117,180)+arc(110,45,26,243,297)+
+    label(100,148,"a")+label(204,148,"b")+label(110,90,"c")),
+  gaikaku:()=>svg(
+    '<polygon points="60,150 210,150 110,50" fill="none" stroke="'+FIGC+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+    line(210,150,272,150)+arc(210,150,34,0,117,YEL)+
+    arc(60,150,28,0,63)+arc(110,50,24,243,297)+
+    label(250,128,"外角")+label(98,143,"a")+label(110,94,"b")),
+  ougigata:()=>svg(
+    '<path d="M150 150 L150 40 A110 110 0 0 1 245 205 Z" fill="'+YEL+'" opacity="0.4"/>'+
+    '<path d="M150 150 L150 40 A110 110 0 0 1 245 205 Z" fill="none" stroke="'+FIGC+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+    arc(150,150,36,90,-30)+label(182,126,"a°")+label(122,95,"r",FIGC)),
+  en:()=>svg(
+    '<circle cx="150" cy="95" r="72" fill="none" stroke="'+FIGC+'" stroke-width="3.5"/>'+
+    line(150,95,98,45)+line(150,95,214,60)+line(98,45,214,60)+
+    arc(150,95,30,28,137,YEL)+
+    '<circle cx="150" cy="95" r="4" fill="'+FIGC+'"/>'+
+    label(146,84,"O",FIGC)+label(88,38,"A",FIGC)+label(224,54,"B",FIGC)),
+  nitohen:()=>svg(
+    '<polygon points="60,155 240,155 150,40" fill="none" stroke="'+FIGC+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+    line(99,91,111,103,3.5)+line(189,103,201,91,3.5)+
+    arc(60,155,32,0,52,YEL)+arc(240,155,32,128,180,YEL)+
+    label(102,150,"a")+label(198,150,"b")+label(150,28,"頂角",FIGC)),
+  heiko:()=>svg(
+    '<polygon points="70,150 230,150 265,55 105,55" fill="none" stroke="'+FIGC+'" stroke-width="3.5" stroke-linejoin="round"/>'+
+    line(70,150,265,55,2)+line(230,150,105,55,2)+
+    arc(70,150,30,0,70,YEL)+arc(265,55,30,180,250,YEL)+
+    label(110,146,"a")+label(226,62,"b")),
+  suichoku:()=>svg(
+    line(55,140,245,140)+line(150,25,150,168)+
+    '<path d="M150 122 L168 122 L168 140" fill="none" stroke="'+ACC+'" stroke-width="3"/>'+
+    line(96,134,104,146,3.5)+line(196,134,204,146,3.5)+
+    '<circle cx="55" cy="140" r="4.5" fill="'+FIGC+'"/><circle cx="245" cy="140" r="4.5" fill="'+FIGC+'"/>'+
+    label(55,166,"A",FIGC)+label(245,166,"B",FIGC)+label(150,18,"ℓ",ACC)),
+  kakunito:()=>svg(
+    line(45,150,255,150)+line(45,150,150,35)+line(45,150,235,72)+
+    arc(45,150,44,0,23,YEL)+arc(45,150,44,23,47,YEL)+
+    label(108,142,"a")+label(104,104,"b")+label(246,66,"ℓ",ACC)),
+  ichiji:()=>svg(
+    line(35,95,275,95,2.5)+line(80,175,80,15,2.5)+
+    '<path d="M95 160 L255 35" stroke="'+ACC+'" stroke-width="4" stroke-linecap="round" fill="none"/>'+
+    '<circle cx="80" cy="148" r="5" fill="'+YEL+'" stroke="'+ACC+'" stroke-width="2.5"/>'+
+    label(264,86,"x",FIGC)+label(66,26,"y",FIGC)+label(46,154,"b")),
+  hanpirei:()=>svg(
+    line(35,95,275,95,2.5)+line(150,175,150,15,2.5)+
+    '<path d="M158 25 Q165 82 262 88" fill="none" stroke="'+ACC+'" stroke-width="4" stroke-linecap="round"/>'+
+    '<path d="M142 165 Q135 108 38 102" fill="none" stroke="'+ACC+'" stroke-width="4" stroke-linecap="round"/>'+
+    label(264,86,"x",FIGC)+label(136,26,"y",FIGC)),
+  hakohige:()=>svg(
+    line(35,160,275,160,2.5)+
+    line(45,95,95,95)+line(205,95,258,95)+
+    '<rect x="95" y="68" width="110" height="54" fill="'+YEL+'" opacity="0.45" stroke="'+FIGC+'" stroke-width="3"/>'+
+    line(148,68,148,122,3.5)+
+    line(45,80,45,110)+line(258,80,258,110)+
+    label(45,146,"最小値",FIGC)+label(95,146,"Q1",FIGC)+label(148,54,"中央値")+label(205,146,"Q3",FIGC)+label(258,146,"最大値",FIGC))
+};
+/* [分野, 問題, 正解, 誤答1, 誤答2, 誤答3, 解説, 図?] */
+const DATA=[
+/* ===== 数と式・方程式 ===== */
+["num","割合を求める公式は？（比べる量÷□）","もとにする量","比べる量","全体の量×100","百分率","割合＝比べる量÷もとにする量。「〜の何倍か」を表す数だよ。"],
+["num","比べる量を求める公式は？","もとにする量×割合","もとにする量÷割合","割合÷もとにする量","もとにする量＋割合","比べる量＝もとにする量×割合。割合の公式を変形した形。"],
+["num","百分率（％）を求める公式は？","割合×100","割合÷100","割合×10","割合＋100","百分率＝割合×100。割合0.35は35％。"],
+["num","速さを求める公式は？","道のり÷時間","時間÷道のり","道のり×時間","道のり÷2","速さ＝道のり÷時間。単位時間（1時間・1分・1秒）あたりに進む道のり。"],
+["num","時間を求める公式は？","道のり÷速さ","速さ÷道のり","道のり×速さ","速さ×道のり÷2","時間＝道のり÷速さ。「はじき」の図で思い出そう。"],
+["num","道のりを求める公式は？","速さ×時間","速さ÷時間","時間÷速さ","速さ＋時間","道のり＝速さ×時間。"],
+["num","食塩水の濃度（％）を求める公式は？","食塩の量÷食塩水全体の量×100","食塩水全体の量÷食塩の量×100","食塩の量÷水の量×100","水の量÷食塩水全体の量×100","濃度＝食塩の量÷食塩水全体の量×100。分母は「水」じゃなく「食塩水全体」なのがポイント。"],
+["num","平均を求める公式は？","合計÷個数","個数÷合計","合計×個数","（最大＋最小）÷2","平均＝合計÷個数。合計＝平均×個数もよく使う。"],
+["num","比例式 a：b＝c：d の性質は？","ad＝bc","ab＝cd","ac＝bd","a＋d＝b＋c","比例式では「外側の積＝内側の積」、つまり ad＝bc。"],
+["num","分配法則の公式は？","a(b＋c)＝ab＋ac","a(b＋c)＝ab＋c","a(b＋c)＝a＋bc","a(b＋c)＝abc","分配法則 a(b＋c)＝ab＋ac。逆向きに使うのが因数分解の第一歩（中3）。"],
+["num","指数法則： aᵐ × aⁿ ＝ ？","aᵐ⁺ⁿ","aᵐⁿ","aᵐ⁻ⁿ","(am)ⁿ","かけ算では指数を足す。例：a²×a³＝a⁵。"],
+["num","指数法則： (aᵐ)ⁿ ＝ ？","aᵐⁿ","aᵐ⁺ⁿ","aᵐ⁻ⁿ","aᵐ÷ⁿ","累乗の累乗では指数をかける。例：(a²)³＝a⁶。"],
+["num","指数法則： (ab)ⁿ ＝ ？","aⁿbⁿ","abⁿ","aⁿb","(a＋b)ⁿ","積の累乗は、それぞれをn乗する。例：(2x)³＝8x³。"],
+["num","文字式の表し方： a×b ＝ ？","ab","a・b のまま","ba とだけ書く","a＋b","文字の積では×を省いて ab。数字と文字では数字を先に（3a）。"],
+["num","文字式の表し方： a÷b ＝ ？","a/b（分数の形）","b/a（分数の形）","a：b","ab⁻¹ とだけ書く","わり算は分数の形で書く。a÷b＝a/b。"],
+["num","文字式の表し方： 1×a と (−1)×a は？","a と −a","1a と −1a","a と a","0 と −a","係数の1は省く。1×a＝a、(−1)×a＝−a。"],
+["num","偶数を文字 n で表すと？","2n","2n＋1","n＋2","n²","偶数は2の倍数だから2n。奇数は2n＋1（または2n−1）。"],
+["num","3の倍数を文字 n で表すと？","3n","n＋3","3ⁿ","n/3","○の倍数は「○×整数」。3の倍数は3n。"],
+["num","連続する3つの整数の表し方として正しいのは？","n−1，n，n＋1","n，n＋2，n＋4","n，2n，3n","n−2，n，n＋2","真ん中をnとすると前後はn−1、n＋1。合計は3nで3の倍数になる。"],
+["num","移項のルールは？","符号を変えて反対の辺へ移す","符号はそのまま反対の辺へ移す","係数を変えて移す","両辺を入れかえる","等式の性質「両辺に同じ数を足す・引く」を省略したのが移項。符号が変わるのがポイント。"],
+["num","等式の性質として正しいのは？","両辺に同じ数をかけても等式は成り立つ","両辺に違う数を足してもよい","片方の辺だけ2倍してよい","両辺を0でわってもよい","等式の性質：両辺に同じ数を足す・引く・かける・わる（0以外）しても等式は成り立つ。"],
+["num","連立方程式の解き方「加減法」とは？","2つの式を足したり引いたりして1つの文字を消す","2つの式をかけて文字を消す","片方の式を代入する","グラフをかいて交点を読む","加減法は係数をそろえて足し引きし、文字を1つ消す方法。代入法と使い分けよう。"],
+["num","連立方程式の解き方「代入法」とは？","一方の式を他方に代入して文字を1つ消す","答えを代入して確かめるだけ","2つの式を足す","文字に数を入れて表を作る","代入法は「y＝…」の形の式があるときに便利。"],
+["num","単項式 3x²y の次数は？","3","2","1","5","次数はかけ合わされた文字の個数。x²yは x・x・y で3個だから次数3。"],
+["num","多項式 2x²−5x＋1 の次数は？","2","1","3","0","多項式の次数は、各項の次数の中で最も大きいもの。2x²が2次なので全体は2次式。"],
+["num","項 −7a の係数は？","−7","7","a","−a","係数は文字の部分にかけられた数。符号も含めて−7。"],
+["num","同類項とは？","文字の部分がまったく同じ項","係数が同じ項","符号が同じ項","次数が同じ項","同類項は文字の部分が同じ項（3xと−5xなど）。同類項どうしはまとめられる。"],
+["num","正の数・負の数の計算： (−3)² と −3² の値は？","9 と −9","9 と 9","−9 と −9","−9 と 9","(−3)²は(−3)×(−3)＝9。−3²は−(3×3)＝−9。かっこの位置で意味が変わる！"],
+["num","負の数の積の符号： 負の数を奇数個かけると？","負の数になる","正の数になる","0になる","符号は決まらない","負×負＝正。負の数が奇数個なら負、偶数個なら正になる。"],
+["num","絶対値とは？","数直線上で原点からの距離","数の符号を取ったもの（常に正とは限らない）","原点からの向き","数の2乗","絶対値は原点からの距離だから、0以上。|−5|＝5、|0|＝0。"],
+["num","素数とは？","1とその数自身でしかわり切れない、1より大きい自然数","偶数のこと","約数が3つある数","1のこと","素数は2，3，5，7，11…。1は素数ではない。2は唯一の偶数の素数。"],
+["num","素因数分解とは？","自然数を素数の積の形で表すこと","自然数を約数の和で表すこと","分数を約分すること","最大公約数を求めること","例：12＝2²×3。最大公約数・最小公倍数を求めるときにも使う。"],
+["num","自然数とは？","1，2，3，…の正の整数","0を含む整数","負の数も含む整数","分数も含む数","自然数は1から始まる正の整数。0は含まない。"],
+/* ===== 関数 ===== */
+["func","比例の式は？","y＝ax","y＝a/x","y＝ax＋b","y＝ax²","比例は y＝ax（aは比例定数）。xが2倍、3倍になるとyも2倍、3倍。"],
+["func","反比例の式は？","y＝a/x","y＝ax","y＝ax＋b","y＝x/a","反比例は y＝a/x。xy＝a（積が一定）とも書ける。"],
+["func","一次関数の式は？","y＝ax＋b（a≠0）","y＝ax","y＝a/x","y＝ax²＋b","一次関数は y＝ax＋b。aが傾き、bが切片。"],
+["func","一次関数 y＝ax＋b の a を何という？","傾き（変化の割合）","切片","比例定数","変域","aは傾き＝変化の割合。xが1増えたときのyの増加量。","ichiji"],
+["func","一次関数 y＝ax＋b の b を何という？","切片","傾き","比例定数","交点","bは切片。グラフがy軸と交わる点のy座標。図の黄色い点の位置。","ichiji"],
+["func","変化の割合を求める公式は？","yの増加量÷xの増加量","xの増加量÷yの増加量","yの増加量×xの増加量","（yの値）÷（xの値）","変化の割合＝yの増加量/xの増加量。一次関数では傾きaと等しい。"],
+["func","一次関数で、xの増加量が p のとき yの増加量は？","ap","a÷p","a＋p","p÷a","yの増加量＝傾きa×xの増加量。例：傾き3でxが2増えればyは6増える。"],
+["func","2つの一次関数のグラフが平行になる条件は？","傾きaが等しい","切片bが等しい","aとbが両方等しい","傾きの符号が逆","傾きが等しければ平行。切片まで等しいと重なってしまう。"],
+["func","比例 y＝ax のグラフの特徴は？","原点を通る直線","双曲線","放物線","x軸に平行な直線","比例のグラフは必ず原点を通る直線。"],
+["func","反比例 y＝a/x のグラフの名前は？","双曲線","直線","放物線","円","反比例のグラフは双曲線。x軸・y軸に限りなく近づくが交わらない。","hanpirei"],
+["func","反比例 y＝a/x で a＞0 のとき、グラフはどこにある？","右上と左下","右下と左上","右上だけ","左下だけ","a＞0ならxとyは同符号。右上（x＞0,y＞0）と左下（x＜0,y＜0）。","hanpirei"],
+["func","比例・反比例の a を何という？","比例定数","傾き","切片","変数","aは比例定数。比例ではy/x、反比例ではxyの値と等しい。"],
+["func","連立方程式の解は、2つの直線のグラフでは何を表す？","交点の座標","切片","傾き","原点からの距離","連立方程式の解＝2直線の交点の座標。グラフでも方程式でも同じ答え。"],
+["func","変域とは？","変数がとる値の範囲","変化の割合","グラフの傾き","関数の式","変域はxやyがとる値の範囲。例：2≦x≦5。グラフはその範囲だけをかく。"],
+["func","一次関数 y＝ax＋b で a＞0 のとき、xが増えるとyは？","増える（右上がり）","減る（右下がり）","変わらない","増えてから減る","a＞0で右上がり、a＜0で右下がり。"],
+["func","直線の式を求めるとき、傾きが分かっていて1点を通る場合は？","y＝ax＋b に傾きと点の座標を代入してbを求める","b＝0として計算する","切片を点のx座標にする","傾きを逆数にする","まずaを入れて、通る点の座標を代入すればbが出る。これが基本形。"],
+["func","x軸に平行な直線の式は？","y＝（定数）","x＝（定数）","y＝x","y＝ax＋b（a≠0）","x軸に平行な直線は y＝3 のような形。y軸に平行な直線は x＝3。"],
+/* ===== 図形の面積・体積 ===== */
+["fig","三角形の面積の公式は？（底辺a、高さh）","ah÷2","ah","(a＋h)÷2","ah÷3","三角形の面積＝底辺×高さ÷2。"],
+["fig","平行四辺形の面積の公式は？（底辺a、高さh）","ah","ah÷2","(a＋h)×2","a²h","平行四辺形の面積＝底辺×高さ。斜めの辺の長さではないので注意。"],
+["fig","台形の面積の公式は？（上底a、下底b、高さh）","(a＋b)h÷2","(a＋b)h","abh÷2","(a−b)h÷2","台形の面積＝(上底＋下底)×高さ÷2。"],
+["fig","ひし形の面積の公式は？（対角線a、b）","ab÷2","ab","(a＋b)÷2","ab÷4","ひし形の面積＝対角線×対角線÷2。対角線が垂直に交わる図形で使える。"],
+["fig","円の面積の公式は？（半径r）","πr²","2πr","πr","πd²","円の面積＝πr²。rは半径。直径dを使うときは π(d/2)²。"],
+["fig","円周の長さの公式は？（半径r）","2πr","πr²","πr","4πr","円周＝2πr＝直径×π。面積πr²と混同しないように。"],
+["fig","おうぎ形の弧の長さの公式は？（半径r、中心角a°）","2πr×a/360","πr²×a/360","2πr×360/a","πr×a/180 のみ正しい","弧の長さは円周2πrの a/360 倍。図のa°が中心角。","ougigata"],
+["fig","おうぎ形の面積の公式は？（半径r、中心角a°）","πr²×a/360","2πr×a/360","πr²×360/a","(弧の長さ)×r","おうぎ形の面積は円の面積πr²の a/360 倍。弧×半径÷2でも求められる。","ougigata"],
+["fig","おうぎ形の面積を弧の長さℓと半径rで表すと？","ℓr÷2","ℓr","ℓ÷r","ℓ²r÷2","おうぎ形の面積＝弧の長さ×半径÷2。三角形の面積の公式と似た形。","ougigata"],
+["fig","角柱・円柱の体積の公式は？","底面積×高さ","底面積×高さ÷3","底面の周×高さ","側面積×高さ","柱体の体積＝底面積×高さ。円柱なら πr²×h。"],
+["fig","角錐・円錐の体積の公式は？","底面積×高さ÷3","底面積×高さ","底面積×高さ÷2","側面積×高さ÷3","錐体の体積は柱体の1/3。底面積×高さ÷3。"],
+["fig","球の体積の公式は？（半径r）","4/3πr³","4πr²","πr³","2/3πr³","球の体積＝4/3πr³。「身の上に心配ある参上」で覚える人も。"],
+["fig","球の表面積の公式は？（半径r）","4πr²","4/3πr³","2πr²","πr²","球の表面積＝4πr²。体積4/3πr³とセットで覚えよう。"],
+["fig","円柱の側面積の公式は？（半径r、高さh）","2πrh","πr²h","πrh","2πr²＋2πrh","側面を展開すると長方形（横2πr、縦h）になるので2πrh。"],
+["fig","円錐の側面積（展開図のおうぎ形）の求め方は？","母線を半径とするおうぎ形の面積","底面の円の面積","母線×高さ","底面の周×高さ","円錐の展開図の側面はおうぎ形。半径は母線、弧は底面の円周と等しい。"],
+["fig","n角形の内角の和の公式は？","(n−2)×180°","n×180°","(n−1)×180°","(n−2)×360°","n角形の内角の和＝(n−2)×180°。三角形に分けると(n−2)個できるから。"],
+["fig","正n角形の1つの内角の大きさは？","(n−2)×180°÷n","180°÷n","360°÷n","(n−2)×180°","内角の和をnでわる。正六角形なら720÷6＝120°。"],
+["fig","多角形の外角の和は？（何角形でも）","360°","180°","(n−2)×180°","n×90°","外角の和はいつでも360°。1周するから。"],
+["fig","正n角形の1つの外角の大きさは？","360°÷n","180°÷n","(n−2)×180°÷n","90°÷n","外角の和360°をnでわる。正五角形なら72°。"],
+["fig","n角形の対角線の本数の公式は？","n(n−3)÷2","n(n−1)÷2","n(n−3)","(n−3)÷2","1つの頂点から(n−3)本、n頂点分を2でわって n(n−3)/2 本。"],
+["fig","三角形の内角の和は？","180°","360°","90°","270°","三角形の内角の和は180°。図の a＋b＋c＝180°。","sankaku"],
+["fig","三角形の1つの外角の大きさは？","となり合わない2つの内角の和","となり合う内角と等しい","内角の和の半分","90°","外角＝となり合わない2内角の和。図では 外角＝a＋b。角度問題の定番。","gaikaku"],
+/* ===== 図形の性質・角度 ===== */
+["geom","図の∠aと∠bのように、2直線が交わって向かい合う角を何という？","対頂角","同位角","錯角","内角","対頂角は2直線が交わるときに向かい合う角。図の∠aと∠bが対頂角。","taichokaku"],
+["geom","対頂角の性質は？","大きさが等しい（∠a＝∠b）","和が180°になる","和が90°になる","一方が他方の2倍になる","対頂角は等しい。となり合う角とは和が180°（一直線）になる。","taichokaku"],
+["geom","図の∠aと∠bのように、2直線に1直線が交わり、同じ位置にある角を何という？","同位角","対頂角","錯角","外角","同位角は「同じ位置」の角。図の∠aと∠bはどちらも右上にある。","doiikaku"],
+["geom","2直線が平行なとき、同位角はどうなる？","等しくなる（∠a＝∠b）","和が180°になる","和が90°になる","関係はない","平行線の同位角は等しい。逆に同位角が等しければ2直線は平行。","doiikaku"],
+["geom","図の∠aと∠bのように、2直線の内側で互い違いの位置にある角を何という？","錯角","同位角","対頂角","中心角","錯角は内側で互い違い（Zの形）の角。図の∠aと∠bが錯角。","sakkaku"],
+["geom","2直線が平行なとき、錯角はどうなる？","等しくなる（∠a＝∠b）","和が180°になる","和が90°になる","一方が他方の半分になる","平行線の錯角は等しい。逆に錯角が等しければ2直線は平行。","sakkaku"],
+["geom","平行線で、同側の内角（同旁内角）の和は？","180°","90°","360°","等しくなる","平行線の同側内角の和は180°。同位角が等しいことから導ける。"],
+["geom","三角形の合同条件として正しい組み合わせは？","3組の辺がそれぞれ等しい","3組の角がそれぞれ等しい","2組の角とその間の辺でない辺","1組の辺と1組の角が等しい","合同条件は①3辺②2辺とその間の角③1辺とその両端の角。3角だけでは相似どまり（中3）。"],
+["geom","三角形の合同条件「2組の辺とその間の角」は、角の位置がポイント。なぜ？","間の角でないと形が1つに決まらないから","計算が楽だから","角が大きいから","辺が短くなるから","2辺と「その間の角」で形が決まる。間じゃない角だと2通りの三角形ができてしまう。"],
+["geom","直角三角形の合同条件は？","斜辺と1つの鋭角／斜辺と他の1辺","斜辺だけ","2つの鋭角だけ","直角と1辺だけ","直角三角形は「斜辺と1鋭角が等しい」か「斜辺と他の1辺が等しい」で合同。"],
+["geom","二等辺三角形の性質として正しいのは？","2つの底角が等しい（∠a＝∠b）","3つの角が等しい","底辺が一番長い","頂角が90°","二等辺三角形は底角が等しい。図の∠a＝∠b。等しい辺の向かい側の角どうし。","nitohen"],
+["geom","二等辺三角形の頂角の二等分線の性質は？","底辺を垂直に二等分する","底辺と平行になる","底辺の長さと等しい","何も言えない","頂角の二等分線は底辺を垂直二等分する。証明でよく使う。","nitohen"],
+["geom","正三角形の性質は？","3辺が等しく、3つの角はすべて60°","2辺だけ等しい","角は90°、45°、45°","対角線が等しい","正三角形は二等辺三角形の特別な場合。内角は180÷3＝60°。"],
+["geom","平行四辺形の性質として正しいのは？","2組の対辺がそれぞれ等しい","対角線が垂直に交わる","4つの角がすべて等しい","対角線の長さが等しい","平行四辺形は対辺が等しく、対角も等しい（図の∠a＝∠b）。対角線は互いに他を二等分する。","heiko"],
+["geom","平行四辺形になるための条件として正しいのは？","2組の対辺がそれぞれ平行","1組の対辺だけが平行","対角線が等しい","4つの角が等しい","条件は①2組の対辺が平行②2組の対辺が等しい③2組の対角が等しい④対角線が互いに他を二等分⑤1組の対辺が平行で等しい。"],
+["geom","長方形の対角線の性質は？","長さが等しく、互いに他を二等分する","垂直に交わる","長さが違う","交わらない","長方形の対角線は等しい。ひし形は垂直、正方形はその両方。"],
+["geom","ひし形の対角線の性質は？","垂直に交わり、互いに他を二等分する","長さが等しい","平行になる","交点が端にある","ひし形の対角線は垂直に交わる。だから面積が対角線×対角線÷2で求められる。"],
+["geom","垂直二等分線とは？","線分の中心を通り、その線分に垂直な直線","角を二等分する直線","線分を延長した直線","2点を結ぶ直線","図のℓが線分ABの垂直二等分線。中点を通って垂直に交わる。","suichoku"],
+["geom","垂直二等分線上の点の性質は？","線分の両端の点から等しい距離にある","線分の中点に一番近い","角の2辺から等しい距離にある","原点から等しい距離にある","垂直二等分線上の点は、両端A・Bから等距離。作図の根拠になる。","suichoku"],
+["geom","角の二等分線上の点の性質は？","角の2辺から等しい距離にある","角の頂点から等しい距離にある","2辺の中点を通る","角を3等分する","角の二等分線上の点は2辺から等距離。図では∠a＝∠bになる直線ℓ。","kakunito"],
+["geom","円の中心角と弧の関係は？","中心角の大きさは弧の長さに比例する","中心角は弧の長さの2倍","関係はない","中心角が大きいほど弧は短い","同じ円では、中心角が2倍なら弧も2倍。等しい中心角には等しい弧。","en"],
+["geom","図で、中心Oを通る∠AOBを何という？","中心角","円周角","対頂角","外角","中心角は円の中心を頂点とする角。弧ABに対する中心角。","en"],
+["geom","証明で「仮定」と「結論」とは？","仮定＝最初に分かっていること、結論＝示したいこと","仮定＝答え、結論＝問題文","どちらも同じ意味","仮定＝図、結論＝式","「〜ならば〜である」の前半が仮定、後半が結論。証明は仮定から結論を導く。"],
+["geom","「逆」とは？","仮定と結論を入れかえたもの","結論を否定したもの","仮定を否定したもの","図を裏返したもの","逆は仮定と結論の入れかえ。元のことがらが正しくても、逆が正しいとは限らない。"],
+["geom","反例とは？","結論が成り立たない例を1つ示すこと","証明の別解","図を描き直すこと","仮定を変えること","「いつも成り立つ」を否定するには反例を1つ挙げればよい。"],
+["geom","定義と定理の違いは？","定義＝言葉の意味の約束、定理＝証明された性質","定義＝証明された性質、定理＝約束","同じもの","定義は図形だけに使う","例：「2辺が等しい三角形を二等辺三角形という」が定義、「底角が等しい」が定理。"],
+["geom","空間で、交わらず平行でもない2直線の位置関係を何という？","ねじれの位置","垂直","同位","対角","ねじれの位置は同一平面上にない2直線。立体の問題でよく出る。"],
+["geom","等積変形とは？","面積を変えずに図形の形を変えること","体積を変えること","図形を拡大すること","図形を回転させること","平行線の間で底辺を動かしても高さが同じなら面積は同じ。これが等積変形。"],
+/* ===== データ・確率 ===== */
+["data","平均値の公式は？","合計÷個数","中央の値","最も多い値","最大値−最小値","平均値＝合計÷個数。外れた値（極端な値）があると引っぱられる。"],
+["data","中央値（メジアン）とは？","値を小さい順に並べたとき中央にある値","合計÷個数","最も多く現れる値","最大値と最小値の平均","中央値は並べた真ん中の値。偶数個なら中央2つの平均。"],
+["data","最頻値（モード）とは？","最も多く現れる値","中央の値","平均の値","一番大きい値","最頻値は度数が最も大きい値。度数分布表では度数が最大の階級の階級値。"],
+["data","範囲（レンジ）の公式は？","最大値−最小値","最大値＋最小値","最大値÷最小値","合計÷個数","範囲＝最大値−最小値。データの散らばり具合を表す。"],
+["data","相対度数の公式は？","その階級の度数÷度数の合計","度数の合計÷その階級の度数","その階級の度数×合計","階級値÷度数","相対度数＝度数÷合計。全体を1としたときの割合で、合計は1になる。"],
+["data","累積度数とは？","最初の階級からその階級までの度数の合計","度数の平均","相対度数の合計だけ","最大の度数","累積度数は度数を順に足していったもの。累積相対度数も同じ考え方。"],
+["data","階級値とは？","階級の真ん中の値","階級の度数","階級の幅","階級の最大値","階級値は（下の値＋上の値）÷2。度数分布表から平均を求めるときに使う。"],
+["data","度数分布表から平均値を求める公式は？","（階級値×度数）の合計÷度数の合計","階級値の合計÷階級の数","度数の合計÷階級値","中央の階級値","平均＝Σ(階級値×度数)÷度数の合計。"],
+["data","ヒストグラムとは？","度数分布を柱状のグラフで表したもの","折れ線グラフ","円グラフ","散布図","ヒストグラムは階級を横、度数を縦にした柱状グラフ。柱と柱の間はあけない。"],
+["data","四分位数 Q1、Q2、Q3 とは？","データを4等分する位置の値（Q2は中央値）","平均を4でわった値","最大値を4等分した値","度数を4等分した値","小さい方から1/4の位置が第1四分位数Q1、中央がQ2、3/4がQ3。"],
+["data","四分位範囲の公式は？","Q3−Q1","Q3＋Q1","Q2−Q1","最大値−最小値","四分位範囲＝Q3−Q1。真ん中の半分のデータの散らばりを表す。"],
+["data","箱ひげ図の箱の左端と右端は？","Q1（第1四分位数）とQ3（第3四分位数）","最小値と最大値","平均値と中央値","Q2とQ3","箱はQ1からQ3まで、箱の中の線が中央値Q2、ひげの端が最小値・最大値。","hakohige"],
+["data","確率を求める公式は？","そのことがらが起こる場合の数÷起こりうるすべての場合の数","すべての場合の数÷起こる場合の数","起こる場合の数×すべての場合の数","1÷起こる場合の数","確率＝起こる場合/全体。0以上1以下になる。"],
+["data","「少なくとも1つは〜」の確率を求めるコツは？","1−（1つも起こらない確率）","そのまま数えるしかない","確率を2倍する","確率を2でわる","余事象を使う：少なくとも1つ＝1−1つもない確率。"],
+["data","樹形図とは？","場合の数を枝分かれの図で数える方法","度数分布のグラフ","関数のグラフ","作図の方法","樹形図は起こりうる場合を枝で表して数える図。表と使い分けよう。"],
+["data","サイコロ1個で偶数の目が出る確率は？","1/2","1/3","1/6","2/3","偶数は2，4，6の3通り。3/6＝1/2。"],
+["data","コイン2枚を投げて、2枚とも表になる確率は？","1/4","1/2","1/3","3/4","場合の数は4通り（表表・表裏・裏表・裏裏）。2枚とも表は1通りで1/4。"],
+["data","確率の値の範囲は？","0以上1以下","0より大きく1より小さい（両端は含まない）","0以上2以下","負の数もありうる","必ず起こることがらの確率は1、決して起こらないことがらは0。"],
+/* ===== 重要ワード ===== */
+["word","「項」とは？","式の中で＋や−で区切られた1つ1つの部分","式全体のこと","文字の前の数","等号の左側","例：3x−5y＋2 の項は 3x、−5y、2。符号も含めて考える。"],
+["word","「係数」とは？","文字の部分にかけられた数","文字の個数","項の個数","指数のこと","例：−7a の係数は−7。x の係数は1、−x の係数は−1。"],
+["word","「次数」とは？","かけ合わされた文字の個数","係数の大きさ","項の個数","式の長さ","例：x²y は文字が3個で次数3。数字だけの項（定数項）は次数0。"],
+["word","単項式と多項式の違いは？","単項式は項が1つ、多項式は項が2つ以上","単項式は文字が1つ、多項式は文字が2つ以上","単項式は数字だけ、多項式は文字入り","同じ意味","3xは単項式、3x＋2は多項式。単項式も多項式の仲間として扱うこともある。"],
+["word","方程式の「解」とは？","方程式を成り立たせる文字の値","方程式の左辺","文字の係数","移項した結果","解を代入すると両辺が等しくなる。「方程式を解く」＝解をすべて求めること。"],
+["word","「代入」とは？","文字を数に置きかえること","移項すること","式を展開すること","両辺を入れかえること","代入して計算した結果が「式の値」。負の数を代入するときはかっこをつける。"],
+["word","「原点」とは？","数直線や座標平面で基準になる0の点","グラフの始まりの点","一番左の点","x軸とy軸の交点だけを指す言葉ではない","座標平面ではx軸とy軸の交点が原点O。数直線では0の点。"],
+["word","座標平面で点の位置はどう表す？","（x座標，y座標）の順","（y座標，x座標）の順","（横，縦）の逆","距離と角度で","点P(3,2)はx座標3、y座標2。順番を逆にしないこと。"],
+["word","「変数」とは？","いろいろな値をとる文字","決まった数だけを表す文字","係数のこと","答えのこと","関数 y＝ax＋b ではxとyが変数、aとbは定数（決まった数）。"],
+["word","「比例定数」とは？","比例・反比例の式 y＝ax、y＝a/x の a","一次関数の切片","変化の割合の別名","xの係数すべて","比例定数はaの値。比例ではy/x、反比例ではxyに等しい。"],
+["word","「傾き」とは？","一次関数のグラフの傾き具合を表す数（変化の割合）","直線の長さ","切片のこと","角度そのもの","傾きaはxが1増えたときのyの増加量。絶対値が大きいほど急になる。","ichiji"],
+["word","「切片」とは？","グラフがy軸と交わる点のy座標","グラフがx軸と交わる点のx座標","傾きのこと","原点からの距離","y＝ax＋b のbが切片。x＝0のときのyの値。","ichiji"],
+["word","「弧」とは？","円周上にある2点の間の曲線の部分","中心を通る直線","2点を結ぶ直線","円の内部","弧ABは円周の一部。2点を結ぶ直線は「弦」。","en"],
+["word","「弦」とは？","円周上の2点を結ぶ線分","円の中心を通る直線","弧の長さ","半径のこと","弦ABは図のAとBを結ぶ線分。中心を通る弦が直径で一番長い。","en"],
+["word","「おうぎ形」とは？","2つの半径と弧で囲まれた図形","円を半分にした図形","中心角が90°の図形だけ","弦と弧で囲まれた図形","おうぎ形はピザの一切れの形。中心角a°で大きさが決まる。","ougigata"],
+["word","「内角」と「外角」とは？","内角は図形の内側の角、外角は1辺の延長ととなり合う辺のなす角","内角は小さい角、外角は大きい角","内角は三角形だけ、外角は四角形だけ","どちらも図形の外側の角","内角と外角の和は180°（一直線）。","gaikaku"],
+["word","「対角線」とは？","となり合わない2つの頂点を結ぶ線分","となり合う頂点を結ぶ線分","図形の中心を通る直線","辺の延長","三角形には対角線がない。四角形は2本、五角形は5本。"],
+["word","「合同」とは？","形も大きさも同じで、ぴったり重なること","形が同じで大きさが違うこと","面積が等しいこと","周の長さが等しいこと","合同な図形では対応する辺・角がすべて等しい。"],
+["word","「対応する辺・角」とは？","合同な図形を重ねたときに重なる辺・角","一番長い辺どうし","同じ位置にある辺・角とは限らない","平行な辺どうし","△ABC≡△DEF と書くとき、頂点の順番が対応を表す。"],
+["word","二等辺三角形の「頂角」と「底角」とは？","頂角は等しい2辺の間の角、底角は底辺の両端の角","頂角は一番上の角とは限らない","底角は頂角と等しい","頂角は90°","底角どうしは等しい。頂角＋底角×2＝180°。","nitohen"],
+["word","直角三角形の「斜辺」とは？","直角の向かい側の辺（一番長い辺）","直角をはさむ辺","一番短い辺","底辺のこと","斜辺は直角の対辺で最も長い。合同条件でよく出てくる。"],
+["word","「垂線」とは？","ある直線に垂直に交わる直線","平行な直線","角を二等分する直線","一番短い線分","点から直線に引いた垂線の長さが、その点と直線の距離。","suichoku"],
+["word","「中点」とは？","線分を2等分する点","図形の中心","線分の端の点","角の頂点","中点は線分の真ん中の点。垂直二等分線は中点を通る。","suichoku"],
+["word","「母線」とは？（円錐）","円錐の頂点と底面の円周上の点を結ぶ線分","底面の半径","円錐の高さ","展開図の弧","円錐の展開図のおうぎ形の半径が母線の長さになる。"],
+["word","「投影図」とは？","立体を真上と真正面から見た図","立体の展開図","立体を斜めから見た図","立体の断面図","真上から見た図が平面図、真正面から見た図が立面図。"],
+["word","「回転体」とは？","平面図形を1つの直線のまわりに回転させてできる立体","立体を回転させたもの","展開図を組み立てた立体","球のことだけ","長方形を回転させると円柱、直角三角形を回転させると円錐になる。"],
+["word","「階級」とは？","データを分けた区間","データの個数","値の大きさ","グラフの柱","例：150cm以上155cm未満という区間が1つの階級。"],
+["word","「度数」とは？","その階級に入るデータの個数","階級の幅","相対度数のこと","値の合計","度数は個数。すべての階級の度数の合計＝データの総数。"],
+["word","「場合の数」とは？","あることがらの起こりうる場合の総数","確率の値","度数の合計","組み合わせだけを数えたもの","場合の数を数える道具が樹形図と表。もれなく・重なりなく数えるのがコツ。"],
+["word","「公約数」と「最大公約数」とは？","公約数は共通の約数、その中で最大のものが最大公約数","公約数は共通の倍数","最大公約数は一番小さい公約数","約数の合計","例：12と18の公約数は1,2,3,6で、最大公約数は6。"],
+["word","「公倍数」と「最小公倍数」とは？","公倍数は共通の倍数、その中で最小のものが最小公倍数","公倍数は共通の約数","最小公倍数は0","倍数の合計","例：4と6の公倍数は12,24,…で、最小公倍数は12。通分のときに使う。"],
+["word","「約分」とは？","分数の分子と分母を公約数でわって簡単にすること","分母をそろえること","分数を小数にすること","分子と分母を入れかえること","これ以上約分できない分数を既約分数という。"],
+["word","「通分」とは？","分母の違う分数の分母をそろえること","分数を簡単にするすること","分子をそろえること","分数を帯分数にすること","分母は最小公倍数にそろえるのが基本。"],
+["word","「正の数・負の数」とは？","0より大きい数が正の数、0より小さい数が負の数","0は正の数","負の数は整数だけ","正の数は自然数だけ","0は正でも負でもない。数直線では右が正、左が負。"],
+["word","「整数」とは？","…−2,−1,0,1,2,…のこと","自然数のこと","分数も含む数","0を含まない数","整数は正の整数・0・負の整数。自然数は正の整数だけ。"],
+["word","「等式」と「不等式」とは？","等号＝で結んだ式が等式、不等号＜＞で結んだ式が不等式","等式は計算式、不等式は方程式","どちらも同じ","不等式は答えが1つに決まる","例：x＋3＝7が等式（方程式）、x＞3が不等式。"],
+["word","「比例」とは？","xが2倍、3倍になるとyも2倍、3倍になる関係","xが増えるとyも増える関係すべて","y/xが変わる関係","グラフが直線になる関係すべて","比例は y＝ax。一次関数 y＝ax＋b（b≠0）は比例ではない。"],
+["word","「反比例」とは？","xが2倍、3倍になるとyが1/2、1/3になる関係","xが増えるとyが減る関係すべて","y＝−ax の関係","積xyが変わる関係","反比例は y＝a/x で積xyが一定。","hanpirei"],
+["word","「関数」とは？","xの値を決めるとyの値がただ1つ決まる関係","xとyが両方増える関係","式で表せる関係だけ","グラフが直線の関係","比例・反比例・一次関数はすべて関数。"],
+["word","「証明」とは？","仮定から結論が成り立つことを、根拠を示して説明すること","図をかくこと","例をたくさん挙げること","答えを書くこと","1つの例では証明にならない。いつでも成り立つことを筋道立てて示す。"],
+["word","「作図」とは？","定規とコンパスだけを使って図形をかくこと","分度器で角度を測ること","フリーハンドでかくこと","グラフをかくこと","作図は目盛りのない定規とコンパスのみ。垂直二等分線・角の二等分線が基本。"],
+["word","「平行」とは？","同一平面上で、どこまで延ばしても交わらない2直線の関係","交わらない2直線すべて（ねじれも含む）","垂直な2直線","長さが等しい2直線","ねじれの位置は交わらないけど平行ではない。平行は同一平面上が条件。"],
+["word","「垂直」とは？","2直線が90°で交わること","2直線が平行なこと","角が180°になること","直線が縦向きなこと","垂直を記号で ℓ⊥m と書く。直角マーク（小さな四角）で表す。","suichoku"],
+];
+const MODES=[
+  {id:"mix",t:"🎲 ミックス",d:"公式もワードも全部から",fields:null},
+  {id:"formula",t:"📐 公式だけ",d:"公式当てに集中",fields:["num","func","fig"]},
+  {id:"word",t:"📖 ワードだけ",d:"重要ワード＋図形の性質",fields:["geom","word"]},
+  {id:"num",t:"数と式・方程式",d:"割合・速さ・指数法則など",fields:["num"]},
+  {id:"func",t:"関数",d:"比例・反比例・一次関数",fields:["func"]},
+  {id:"fig",t:"図形の面積・体積",d:"円・おうぎ形・立体など",fields:["fig"]},
+  {id:"geom",t:"図形の性質・角度",d:"対頂角・同位角・合同など",fields:["geom"]},
+  {id:"data",t:"データ・確率",d:"平均・箱ひげ図・確率",fields:["data"]},
+  {id:"wordonly",t:"重要ワード",d:"用語の意味を確認",fields:["word"]}
+];
+let selMode="mix", selCount=10, quiz=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function show(id){["screen-top","screen-quiz","screen-result","screen-list"].forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0);}
+
+$("stat-total").textContent=DATA.length+"問";
+const modeCats=$("mode-cats");
+MODES.forEach(m=>{
+  const n=m.fields?DATA.filter(d=>m.fields.includes(d[0])).length:DATA.length;
+  const b=document.createElement("button");
+  b.className="cat"+(m.id===selMode?" on":"");
+  b.innerHTML='<div class="t">'+m.t+'</div><div class="d">'+m.d+'（'+n+'問）</div>';
+  b.onclick=()=>{selMode=m.id;modeCats.querySelectorAll(".cat").forEach(c=>c.classList.remove("on"));b.classList.add("on");};
+  modeCats.appendChild(b);
+});
+$("count-seg").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{selCount=+b.dataset.n;$("count-seg").querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");};
+});
+
+function startQuiz(pool){
+  quiz={qs:shuffle(pool).slice(0,Math.min(selCount,pool.length)),idx:0,score:0,correct:0,
+        streak:0,bestStreak:0,log:[],recorded:false,pool:pool};
+  if(pool.length<=selCount)quiz.qs=shuffle(pool);
+  show("screen-quiz");
+  renderQ();
+}
+$("start-btn").onclick=()=>{
+  const m=MODES.find(x=>x.id===selMode);
+  const pool=m.fields?DATA.filter(d=>m.fields.includes(d[0])):DATA;
+  startQuiz(pool);
+};
+$("quit-btn").onclick=()=>show("screen-top");
+
+function renderQ(){
+  const item=quiz.qs[quiz.idx];
+  quiz.answered=false; quiz.hinted=false;
+  $("q-now").textContent=quiz.idx+1;
+  $("q-total").textContent=quiz.qs.length;
+  $("q-score").textContent=quiz.score;
+  $("q-bar").style.width=(quiz.idx/quiz.qs.length*100)+"%";
+  $("q-cat").textContent=FIELDS[item[0]];
+  $("q-text").textContent=item[1];
+  $("q-fig").innerHTML=item[7]&&FIGS[item[7]]?FIGS[item[7]]():"";
+  $("q-feedback").innerHTML="";
+  const hint=$("hint-btn"); hint.disabled=false; hint.hidden=false;
+  const box=$("q-choices"); box.innerHTML="";
+  shuffle([0,1,2,3]).forEach(i=>{
+    const b=document.createElement("button");
+    b.className="choice"; b.textContent=item[2+i]; b.dataset.correct=i===0?"1":"";
+    b.onclick=()=>answer(b,item);
+    box.appendChild(b);
+  });
+}
+$("hint-btn").onclick=()=>{
+  if(!quiz||quiz.answered||quiz.hinted)return;
+  quiz.hinted=true;
+  const wrongs=shuffle(Array.from($("q-choices").children).filter(b=>!b.dataset.correct));
+  wrongs.slice(0,2).forEach(b=>{b.disabled=true;b.classList.add("dim");});
+  $("hint-btn").disabled=true;
+};
+function answer(btn,item){
+  if(quiz.answered)return;
+  quiz.answered=true;
+  const ok=!!btn.dataset.correct;
+  const pts=ok?(quiz.hinted?6:10):0;
+  quiz.score+=pts;
+  if(ok){quiz.correct++;quiz.streak++;quiz.bestStreak=Math.max(quiz.bestStreak,quiz.streak);}
+  else quiz.streak=0;
+  quiz.log.push({item:item,ok:ok,chosen:btn.textContent});
+  $("q-score").textContent=quiz.score;
+  $("q-bar").style.width=((quiz.idx+1)/quiz.qs.length*100)+"%";
+  Array.from($("q-choices").children).forEach(b=>{
+    b.disabled=true;
+    if(b.dataset.correct)b.classList.add("good");
+    else if(b===btn)b.classList.add("bad");
+    else b.classList.add("dim");
+  });
+  $("hint-btn").hidden=true;
+  const last=quiz.idx+1>=quiz.qs.length;
+  $("q-feedback").innerHTML=
+    '<div class="feedback '+(ok?"ok":"ng")+'">'+
+    '<div class="head">'+(ok?"⭕ 正解！ ＋"+pts+"点":"❌ ざんねん…")+'</div>'+
+    '<div class="ans">答え：'+esc(item[2])+'</div>'+
+    '<div class="exp">'+esc(item[6])+'</div></div>'+
+    '<button class="nextbtn" id="next-btn">'+(last?"結果を見る":"次の問題へ")+'</button>';
+  $("next-btn").onclick=()=>{
+    if(last)finishQuiz();
+    else{quiz.idx++;renderQ();}
+  };
+}
+
+/* 今日の成績を kasago_study_v1 に記録する（失敗してもクイズは止めない） */
+function recordResult(){
+  try{
+    const now=new Date();
+    const pad=n=>String(n).padStart(2,"0");
+    const date=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
+    let data=null;
+    try{ data=JSON.parse(localStorage.getItem("kasago_study_v1")); }catch(e){ data=null; }
+    if(!data||typeof data!=="object"||Array.isArray(data))data={};
+    if(!data.days||typeof data.days!=="object"||Array.isArray(data.days))data.days={};
+    const day=(data.days[date]&&typeof data.days[date]==="object"&&!Array.isArray(data.days[date]))
+      ? data.days[date] : (data.days[date]={});
+    if(!day.quizzes||typeof day.quizzes!=="object"||Array.isArray(day.quizzes))day.quizzes={};
+    const num=v=>(typeof v==="number"&&isFinite(v)&&v>0)?v:0;
+    let rec=day.quizzes["math-formula"];
+    if(!rec||typeof rec!=="object"||Array.isArray(rec))rec=day.quizzes["math-formula"]={};
+    rec.title="数学 公式当てクイズ";
+    rec.plays=num(rec.plays)+1;
+    rec.correct=num(rec.correct);
+    rec.total=num(rec.total);
+    if(!rec.fields||typeof rec.fields!=="object"||Array.isArray(rec.fields))rec.fields={};
+    quiz.log.forEach(l=>{
+      const name=FIELDS[l.item[0]]||l.item[0];
+      let f=rec.fields[name];
+      if(!f||typeof f!=="object"||Array.isArray(f))f=rec.fields[name]={};
+      f.correct=num(f.correct)+(l.ok?1:0);
+      f.total=num(f.total)+1;
+      rec.correct+=l.ok?1:0;
+      rec.total+=1;
+    });
+    localStorage.setItem("kasago_study_v1",JSON.stringify(data));
+  }catch(e){ /* 記録に失敗しても結果表示は続ける */ }
+}
+
+function finishQuiz(){
+  if(quiz&&!quiz.recorded){quiz.recorded=true;recordResult();}
+  const total=quiz.log.length;
+  const acc=total?Math.round(quiz.correct/total*100):0;
+  let rank,msg;
+  if(acc===100){rank="全問正解！🏆";msg="公式もワードも完璧。この調子で問題数を増やして挑戦してみよう。";}
+  else if(acc>=80){rank="すごい！正解率 "+acc+"%";msg="あと少しで全問正解。間違えた問題だけもう一回やってみよう。";}
+  else if(acc>=60){rank="いい調子！正解率 "+acc+"%";msg="解説を読み返すと、次はもっと解けるようになるよ。";}
+  else if(acc>=40){rank="正解率 "+acc+"%";msg="公式・ワード一覧をのぞいてから、もう一度挑戦してみよう。";}
+  else{rank="正解率 "+acc+"%";msg="まずは一覧で公式とワードを確認してから、10問で慣れていこう。";}
+  $("r-rank").textContent=rank;
+  $("r-msg").textContent=msg;
+  $("r-cells").innerHTML=[
+    [quiz.score+"点","得点"],
+    [quiz.correct+" / "+total+"問","正解"],
+    [acc+"%","正解率"],
+    [quiz.bestStreak+"連続","最高連続正解"]
+  ].map(c=>'<div class="cell"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>').join("");
+  const byField={};
+  quiz.log.forEach(l=>{
+    const n=FIELDS[l.item[0]];
+    if(!byField[n])byField[n]={c:0,t:0};
+    byField[n].t++; if(l.ok)byField[n].c++;
+  });
+  $("r-fields").innerHTML="<h3>分野別の成績</h3>"+Object.keys(byField).map(n=>{
+    const f=byField[n],p=Math.round(f.c/f.t*100);
+    return '<div class="frow"><span class="nm">'+n+'</span>'+
+      '<span class="fbar"><i class="'+(p<70?"low":"")+'" style="width:'+p+'%"></i></span>'+
+      '<span>'+f.c+"/"+f.t+"（"+p+"%）</span></div>";
+  }).join("");
+  const wrongs=quiz.log.filter(l=>!l.ok);
+  const rw=$("retry-wrong-btn");
+  rw.disabled=wrongs.length===0;
+  rw.textContent=wrongs.length?("間違えた"+wrongs.length+"問だけ再挑戦"):"間違えた問題なし！🎉";
+  rw.onclick=()=>{ if(wrongs.length){selCount=wrongs.length;startQuiz(wrongs.map(l=>l.item));} };
+  $("r-review").innerHTML="<h3>振り返り</h3>"+quiz.log.map(l=>
+    '<div class="rev"><div class="rq">'+(l.ok?"⭕ ":"❌ ")+esc(l.item[1])+'</div>'+
+    (l.item[7]&&FIGS[l.item[7]]?'<div class="figbox">'+FIGS[l.item[7]]()+'</div>':"")+
+    '<div class="ra'+(l.ok?"":" ng")+'">答え：'+esc(l.item[2])+(l.ok?"":"（あなたの答え："+esc(l.chosen)+"）")+'</div>'+
+    '<div class="re">'+esc(l.item[6])+'</div></div>'
+  ).join("");
+  show("screen-result");
+}
+$("again-btn").onclick=()=>$("start-btn").onclick();
+$("back-top-btn").onclick=()=>show("screen-top");
+
+/* 一覧 */
+let listField="all";
+const chips=$("list-chips");
+[["all","すべて"]].concat(Object.keys(FIELDS).map(k=>[k,FIELDS[k]])).forEach(pair=>{
+  const b=document.createElement("button");
+  b.className="chipbtn"+(pair[0]==="all"?" on":"");
+  b.textContent=pair[1];
+  b.onclick=()=>{listField=pair[0];chips.querySelectorAll(".chipbtn").forEach(c=>c.classList.remove("on"));b.classList.add("on");renderList();};
+  chips.appendChild(b);
+});
+function renderList(){
+  const q=$("list-search").value.trim();
+  const items=DATA.filter(d=>
+    (listField==="all"||d[0]===listField)&&
+    (!q||(d[1]+d[2]+d[6]).includes(q)));
+  $("list-count").textContent=items.length+"件";
+  $("list-items").innerHTML=items.map(d=>
+    '<div class="rev"><div class="rq"><span style="color:var(--sub);font-size:12px">'+FIELDS[d[0]]+'</span><br>'+esc(d[1])+'</div>'+
+    (d[7]&&FIGS[d[7]]?'<div class="figbox">'+FIGS[d[7]]()+'</div>':"")+
+    '<div class="ra">'+esc(d[2])+'</div>'+
+    '<div class="re">'+esc(d[6])+'</div></div>'
+  ).join("")||'<p class="note">見つからなかったよ。検索ワードを変えてみて。</p>';
+}
+$("list-search").addEventListener("input",renderList);
+$("list-btn").onclick=()=>{renderList();show("screen-list");};
+$("list-back-btn").onclick=()=>show("screen-top");
+</script>
+</body>
+</html>
