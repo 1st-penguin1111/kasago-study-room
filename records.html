@@ -115,6 +115,53 @@ else svg+='<text x="'+(W/2)+'" y="'+(H/2)+'" font-size="13" fill="#aaa" text-anc
 [0,9,19,29].forEach(function(i){svg+='<text x="'+X(i)+'" y="'+(H-6)+'" font-size="11" fill="#999" text-anchor="middle">'+pts[i].label+'</text>'});
 svg+='</svg>';
 app.innerHTML+='<h2>📈 毎日の正解率（30日）</h2><div class="card">'+svg+'<div class="meta">これまでの累計：'+cum+'問解いたよ</div></div>';
+// detailed cumulative analytics
+var SUBJECTS2=[
+  {name:"🏯 歴史",ids:["history-people","history-words","history-total","world-history"]},
+  {name:"🌏 地理",ids:["geography-words"]},
+  {name:"🔤 英語",ids:["english-words"]},
+  {name:"🔬 理科",ids:["science-words"]},
+  {name:"📖 国語・漢検",ids:["kanken","kobun","kotowaza","yojijukugo"]},
+  {name:"➗ 数学",ids:["math","math-formula","math-words"]}
+];
+var quizAgg={},fieldAgg={},dayRows=[];
+allKeys.forEach(function(k){
+  var qz=(data.days[k]||{}).quizzes||{};var dc=0,dt=0,dp=0;
+  Object.keys(qz).forEach(function(id){var q=qz[id];
+    dc+=q.correct||0;dt+=q.total||0;dp+=q.plays||0;
+    if(!quizAgg[id])quizAgg[id]={title:q.title||id,plays:0,correct:0,total:0,days:0};
+    quizAgg[id].plays+=q.plays||0;quizAgg[id].correct+=q.correct||0;quizAgg[id].total+=q.total||0;quizAgg[id].days++;
+    var f=q.fields||{};Object.keys(f).forEach(function(name){var key=(q.title||id)+"｜"+name;if(!fieldAgg[key])fieldAgg[key]={quiz:q.title||id,name:name,correct:0,total:0};fieldAgg[key].correct+=f[name].correct||0;fieldAgg[key].total+=f[name].total||0});
+  });
+  if(dt)dayRows.push({date:k,plays:dp,correct:dc,total:dt,rate:Math.round(dc/dt*100)});
+});
+// streak
+var streak=0;var sd=new Date(now);
+while(true){var k2=ymd(sd);var qz2=((data.days||{})[k2]||{}).quizzes||{};var has=Object.keys(qz2).some(function(id){return (qz2[id].total||0)>0});if(!has)break;streak++;sd.setDate(sd.getDate()-1)}
+var totalCorrect=dayRows.reduce(function(s,r){return s+r.correct},0);
+var totalPlays=dayRows.reduce(function(s,r){return s+r.plays},0);
+var det='<h2>🗂️ 積み重ねデータ</h2><div class="summary"><div class="sub" style="font-size:15px;color:#333">勉強した日数 <b>'+dayRows.length+'日</b>　連続 <b>'+streak+'日</b><br>累計 '+totalPlays+'回プレイ ／ '+cum+'問中 '+totalCorrect+'問正解'+(cum?'（'+Math.round(totalCorrect/cum*100)+'%）':'')+'</div></div>';
+det+='<h2>📚 教科別（累計）</h2>';
+SUBJECTS2.forEach(function(s){
+  var c=0,t=0,p=0;var lines=[];
+  s.ids.forEach(function(id){var a=quizAgg[id];if(!a)return;c+=a.correct;t+=a.total;p+=a.plays;lines.push(a.title+'：'+a.plays+'回・'+a.total+'問中'+a.correct+'問（'+(a.total?Math.round(a.correct/a.total*100):0)+'%）')});
+  if(!t)return;var r=Math.round(c/t*100);
+  det+='<div class="card"><div class="top"><span class="name">'+s.name+'</span><span class="rate">'+r+'%</span></div><div class="bar"><i style="width:'+r+'%"></i></div><div class="meta">'+p+'回プレイ ／ '+t+'問中 '+c+'問正解<br>'+lines.join('<br>')+'</div></div>';
+});
+var fl=Object.keys(fieldAgg).map(function(k){return fieldAgg[k]}).filter(function(f){return f.total>=5});
+fl.sort(function(a,b){return a.correct/a.total-b.correct/b.total});
+if(fl.length){
+  det+='<h2>⚠️ 弱い分野（累計・5問以上）</h2>';
+  fl.slice(0,8).forEach(function(f){var r=Math.round(f.correct/f.total*100);det+='<div class="card weak"><div class="top"><span class="name">'+f.name+'</span><span class="rate">'+r+'%</span></div><div class="meta">'+f.quiz+' ／ '+f.total+'問中 '+f.correct+'問正解</div></div>'});
+  det+='<h2>💪 得意な分野（累計・5問以上）</h2>';
+  fl.slice(-5).reverse().forEach(function(f){var r=Math.round(f.correct/f.total*100);det+='<div class="card"><div class="top"><span class="name">'+f.name+'</span><span class="rate">'+r+'%</span></div><div class="meta">'+f.quiz+' ／ '+f.total+'問中 '+f.correct+'問正解</div></div>'});
+}
+if(dayRows.length){
+  det+='<h2>🗓️ 日別の記録</h2><div class="card"><div class="meta" style="font-size:14px;line-height:2">';
+  dayRows.slice(-30).reverse().forEach(function(r){det+=r.date+'　'+r.plays+'回 ／ '+r.total+'問中 '+r.correct+'問正解（'+r.rate+'%）<br>'});
+  det+='</div></div>';
+}
+app.innerHTML+=det;
 })();
 </script>
 </body>
