@@ -1,0 +1,1195 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>数学クイズ バスで暗算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f7; --card:#ffffff; --ink:#17233b; --sub:#5d6b82; --line:#d7e0ea;
+  --navy:#16305e; --navy2:#0d1f42; --yellow:#ffc61a; --yellow-ink:#5a4300;
+  --accent:#e4572e; --good:#178a50; --good-bg:#e2f5e9; --bad:#c93a2e; --bad-bg:#fdeae7;
+  --chip:#e6edf5; --shadow:0 10px 28px rgba(13,31,66,.15);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0d1420; --card:#182233; --ink:#eef2fa; --sub:#a3b0c6; --line:#2a3850;
+    --navy:#8fb0ec; --chip:#202e47; --good-bg:#123524; --bad-bg:#3d1d1a; --shadow:0 10px 28px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans JP",-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 44px}
+.round{font-family:"M PLUS Rounded 1c","Noto Sans JP",sans-serif}
+
+/* ---------- hero ---------- */
+.hero{background:linear-gradient(155deg,var(--navy2) 0%,#16305e 58%,#1d4e79 130%);color:#fff;
+  border-radius:24px;padding:24px 20px 0;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero .range{display:inline-block;background:var(--yellow);color:var(--yellow-ink);font-weight:900;
+  font-size:12.5px;padding:4px 12px;border-radius:999px;letter-spacing:.06em}
+.hero h1{margin:12px 0 6px;font-size:clamp(27px,7.4vw,42px);line-height:1.28;font-weight:800}
+.hero h1 .y{color:var(--yellow)}
+.hero p{margin:0;color:#cfdcf2;font-size:14.5px;line-height:1.75;max-width:34em}
+.hero .busrow{display:flex;align-items:flex-end;gap:14px;margin-top:14px}
+.hero .stats{display:flex;gap:8px;flex:1;padding-bottom:16px;flex-wrap:wrap}
+.hero .stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);
+  border-radius:13px;padding:8px 12px}
+.hero .stat b{display:block;font-size:18px;line-height:1.25}
+.hero .stat span{font-size:11px;color:#c3d2ee;font-weight:700}
+.bus{flex:none;width:150px;max-width:42vw}
+.road{height:14px;margin:0 -20px;background:#0a1832;position:relative}
+.road::after{content:"";position:absolute;left:0;right:0;top:6px;height:3px;
+  background:repeating-linear-gradient(90deg,#ffd94d 0 26px,transparent 26px 46px)}
+
+/* ---------- settings ---------- */
+.sec{margin-top:22px}
+.sec h2{margin:0 0 10px;font-size:15.5px;font-weight:900}
+.sec h2 small{color:var(--sub);font-weight:700;font-size:12px;margin-left:6px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(152px,1fr));gap:10px}
+.cat{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:13px 14px;min-height:64px;box-shadow:0 3px 10px rgba(13,31,66,.05)}
+.cat .t{font-size:15.5px;font-weight:900;line-height:1.4}
+.cat .d{margin-top:3px;font-size:12px;color:var(--sub);line-height:1.55}
+.cat.on{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
+.seg{display:flex;background:var(--chip);border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;border:none;background:none;color:var(--sub);font-weight:900;font-size:15px;
+  border-radius:999px;padding:9px 4px;min-height:46px;line-height:1.3}
+.seg button small{display:block;font-size:10.5px;font-weight:700}
+.seg button.on{background:var(--navy);color:#fff}
+@media (prefers-color-scheme:dark){ .seg button.on{background:#31579e} }
+.startbtn{width:100%;margin-top:26px;border:none;border-radius:18px;padding:19px;
+  background:linear-gradient(180deg,#ffd94d,#ffb800);color:#4a3600;
+  font-size:21px;font-weight:800;box-shadow:0 8px 20px rgba(255,184,0,.35)}
+.startbtn:active{transform:translateY(2px)}
+.speedbtn{width:100%;margin-top:12px;border:2px solid var(--accent);border-radius:18px;padding:15px;
+  background:var(--card);color:var(--accent);font-size:17px;font-weight:900;min-height:56px}
+.speedbtn small{display:block;font-size:12px;color:var(--sub);font-weight:700;margin-top:2px}
+.linkbtn{width:100%;margin-top:12px;border:1.5px solid var(--line);border-radius:18px;padding:14px;
+  background:var(--card);font-size:15.5px;font-weight:900;min-height:52px}
+.note{margin-top:14px;font-size:12.5px;color:var(--sub);line-height:1.7;text-align:center}
+
+/* ---------- quiz ---------- */
+.qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.qhead .pill{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  padding:6px 13px;font-weight:900;font-size:14px;white-space:nowrap}
+.qhead .pill b{font-variant-numeric:tabular-nums}
+.qhead .sp{flex:1}
+.iconbtn{background:var(--card);border:1.5px solid var(--line);border-radius:999px;
+  min-width:46px;min-height:46px;font-size:15px;font-weight:900;padding:6px 13px}
+.bar{height:10px;background:var(--chip);border-radius:999px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb800,#e4572e);
+  border-radius:999px;transition:width .35s ease}
+.qcard{background:var(--card);border:1.5px solid var(--line);border-radius:22px;
+  padding:22px 18px 20px;box-shadow:var(--shadow);text-align:center}
+.qcard .catlabel{display:inline-block;background:var(--chip);color:var(--navy);
+  font-size:12px;font-weight:900;padding:3px 12px;border-radius:999px;letter-spacing:.05em}
+.qtext{margin:16px 0 4px;font-size:clamp(26px,7.6vw,40px);font-weight:800;line-height:1.45;
+  font-variant-numeric:tabular-nums;word-break:break-word}
+.qtext.small{font-size:clamp(20px,5.6vw,28px)}
+.qsub{margin:6px 0 0;color:var(--sub);font-size:14px;font-weight:700;line-height:1.6}
+.hintbox{margin-top:14px;background:#fff6d8;border:1.5px dashed #e3b800;color:#6b5200;
+  border-radius:14px;padding:11px 14px;font-size:14.5px;font-weight:700;line-height:1.65;text-align:left}
+@media (prefers-color-scheme:dark){ .hintbox{background:#38300f;color:#ffe28a;border-color:#8a7200} }
+.hintbtn{margin-top:14px;border:1.5px solid #e3b800;background:none;color:#9a7a00;
+  border-radius:999px;padding:9px 18px;font-weight:900;font-size:14px;min-height:46px}
+@media (prefers-color-scheme:dark){ .hintbtn{color:#ffd94d} }
+
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:18px;
+  padding:18px 8px;font-size:clamp(21px,6vw,28px);font-weight:800;min-height:76px;
+  font-variant-numeric:tabular-nums;box-shadow:0 4px 12px rgba(13,31,66,.06)}
+.choice:active{transform:scale(.98)}
+.choice.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.choice.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.choice.dim{opacity:.45}
+.choice:disabled{cursor:default}
+
+/* keypad */
+.kp-display{margin-top:16px;background:var(--card);border:2px solid var(--line);border-radius:18px;
+  min-height:72px;display:flex;align-items:center;justify-content:center;
+  font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;padding:8px}
+.kp-display .ph{color:var(--sub);font-size:16px;font-weight:700}
+.kp-display.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.kp-display.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.key{background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  font-size:26px;font-weight:800;min-height:64px;font-variant-numeric:tabular-nums;
+  box-shadow:0 3px 10px rgba(13,31,66,.05)}
+.key:active{background:var(--chip)}
+.key.fn{font-size:17px;font-weight:900;color:var(--sub)}
+.key.go{background:linear-gradient(180deg,#ffd94d,#ffb800);color:#4a3600;border:none;font-size:19px}
+.key:disabled{opacity:.45}
+
+/* feedback */
+.feedback{margin-top:16px;border-radius:20px;padding:18px;border:1.5px solid var(--line);background:var(--card)}
+.feedback.good{border-color:var(--good);background:var(--good-bg)}
+.feedback.bad{border-color:var(--bad);background:var(--bad-bg)}
+.feedback .verdict{font-size:21px;font-weight:900}
+.feedback.good .verdict{color:var(--good)}
+.feedback.bad .verdict{color:var(--bad)}
+.feedback .ansline{margin-top:4px;font-size:16px;font-weight:900}
+.feedback .exp{margin-top:10px;font-size:15px;line-height:1.85;background:var(--card);
+  border-radius:14px;padding:12px 14px}
+.feedback .exp b{color:var(--accent)}
+.nextbtn{width:100%;margin-top:14px;border:none;border-radius:18px;padding:18px;
+  background:var(--navy);color:#fff;font-size:19px;font-weight:900;min-height:62px}
+@media (prefers-color-scheme:dark){ .nextbtn{background:#31579e} }
+
+/* pause overlay */
+.overlay{position:fixed;inset:0;background:rgba(10,18,36,.62);display:flex;
+  align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay .box{background:var(--card);border-radius:22px;padding:26px 22px;max-width:380px;width:100%;text-align:center}
+.overlay h2{margin:0 0 8px;font-size:22px}
+.overlay p{margin:0 0 18px;color:var(--sub);font-size:14px;line-height:1.7}
+.overlay .nextbtn{margin-top:0}
+.overlay .linkbtn{margin-top:10px}
+
+/* ---------- result ---------- */
+.result-hero{background:linear-gradient(155deg,var(--navy2),#16305e 60%,#1d4e79);color:#fff;
+  border-radius:24px;padding:28px 20px;text-align:center;box-shadow:var(--shadow)}
+.result-hero .rank{font-size:clamp(24px,6.6vw,34px);font-weight:800;line-height:1.4}
+.result-hero .msg{margin-top:8px;color:#cfdcf2;font-size:14.5px;line-height:1.75}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:16px}
+.result-grid .cell{background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:14px 8px;text-align:center}
+.result-grid .cell b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.result-grid .cell span{font-size:11.5px;color:var(--sub);font-weight:700}
+.review{margin-top:22px}
+.review h2{font-size:16px;margin:0 0 10px}
+.rev-item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:14px 16px;margin-bottom:10px}
+.rev-item .rq{font-weight:900;font-size:16.5px;line-height:1.6}
+.rev-item .ra{margin-top:4px;font-size:14px;font-weight:700}
+.rev-item .ra .ok{color:var(--good)} .rev-item .ra .ng{color:var(--bad)}
+.rev-item .re{margin-top:7px;font-size:13.5px;color:var(--sub);line-height:1.75}
+.allclear{background:var(--good-bg);border:1.5px solid var(--good);color:var(--good);
+  border-radius:16px;padding:16px;text-align:center;font-weight:900;font-size:16px}
+
+/* ---------- tricks ---------- */
+.trick{background:var(--card);border:1.5px solid var(--line);border-radius:18px;
+  padding:16px 18px;margin-bottom:12px}
+.trick h3{margin:0 0 6px;font-size:16.5px;font-weight:900}
+.trick h3 .no{display:inline-block;background:var(--yellow);color:var(--yellow-ink);
+  border-radius:8px;padding:1px 9px;margin-right:8px;font-size:13px}
+.trick p{margin:0;font-size:14.5px;line-height:1.85;color:var(--ink)}
+.trick .ex{margin-top:8px;background:var(--chip);border-radius:12px;padding:9px 13px;
+  font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.7}
+.pagehead{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.pagehead h2{margin:0;font-size:21px;font-weight:900}
+@media (max-width:560px){
+  .hero .busrow{flex-direction:column;align-items:stretch;gap:4px}
+  .hero .stats{flex-wrap:nowrap;padding-bottom:2px}
+  .hero .stat{flex:1;padding:7px 8px;text-align:center}
+  .hero .stat b{font-size:15px}
+  .hero .stat span{font-size:10px}
+  .bus{align-self:flex-end;width:132px}
+}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+<!-- ================= HOME ================= -->
+<section id="screen-home">
+  <div class="hero">
+    <span class="range">中学2年までの数学</span>
+    <h1 class="round">数学クイズ<br><span class="y">バスで暗算</span></h1>
+    <p>ノートもペンもいらない。片手のタップだけで解ける計算トレーニング。答え合わせでは「頭の中でどう計算するか」のコツまで出るよ。</p>
+    <div class="busrow">
+      <div class="stats">
+        <div class="stat"><b>6コース</b><span>四則〜一次関数</span></div>
+        <div class="stat"><b>毎回ちがう</b><span>問題は自動生成</span></div>
+        <div class="stat"><b>片手OK</b><span>大きいボタン</span></div>
+      </div>
+      <svg class="bus" viewBox="0 0 220 120" role="img" aria-label="バスのイラスト">
+        <rect x="14" y="18" width="192" height="74" rx="16" fill="#ffc61a"/>
+        <rect x="14" y="62" width="192" height="30" rx="14" fill="#f5a800"/>
+        <rect x="26" y="30" width="34" height="26" rx="6" fill="#bfe3ff"/>
+        <rect x="68" y="30" width="34" height="26" rx="6" fill="#bfe3ff"/>
+        <rect x="110" y="30" width="34" height="26" rx="6" fill="#bfe3ff"/>
+        <rect x="152" y="30" width="42" height="26" rx="6" fill="#8fd0ff"/>
+        <circle cx="43" cy="43" r="7" fill="#16305e"/>
+        <circle cx="85" cy="43" r="7" fill="#16305e"/>
+        <circle cx="127" cy="43" r="7" fill="#16305e"/>
+        <text x="110" y="84" text-anchor="middle" font-size="17" font-weight="800" fill="#5a4300" font-family="sans-serif">7 × 8 = ?</text>
+        <circle cx="56" cy="96" r="15" fill="#17233b"/><circle cx="56" cy="96" r="6.5" fill="#d7e0ea"/>
+        <circle cx="164" cy="96" r="15" fill="#17233b"/><circle cx="164" cy="96" r="6.5" fill="#d7e0ea"/>
+      </svg>
+    </div>
+    <div class="road"></div>
+  </div>
+
+  <div class="sec">
+    <h2>コース</h2>
+    <div class="cats" id="cat-list"></div>
+  </div>
+
+  <div class="sec">
+    <h2>レベル</h2>
+    <div class="seg" id="seg-level">
+      <button type="button" data-v="0">やさしい<small>中1中心</small></button>
+      <button type="button" data-v="1" class="on">ふつう<small>中2中心</small></button>
+      <button type="button" data-v="2">チャレンジ<small>中1・中2ミックス</small></button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>問題数</h2>
+    <div class="seg" id="seg-count">
+      <button type="button" data-v="10" class="on">10問<small>ひと駅ぶん</small></button>
+      <button type="button" data-v="20">20問<small>しっかり</small></button>
+      <button type="button" data-v="30">30問<small>長距離</small></button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>答え方<small>テンキー入力は正解+2点ボーナス</small></h2>
+    <div class="seg" id="seg-style">
+      <button type="button" data-v="choice" class="on">4択タップ<small>いちばん手軽</small></button>
+      <button type="button" data-v="keypad">テンキー入力<small>自分で答えを入れる</small></button>
+    </div>
+  </div>
+
+  <button type="button" class="startbtn round" id="btn-start">出発！ クイズをはじめる</button>
+  <button type="button" class="speedbtn" id="btn-speed">60秒スピードチャレンジ
+    <small>ミックス問題を60秒で何問解ける？（4択・レベルは上の設定）</small></button>
+  <button type="button" class="linkbtn" id="btn-tricks">暗算テクニック集を見る</button>
+  <p class="note">途中で降りることになっても大丈夫。クイズ中の「一時停止」でいつでも止められるよ。</p>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section id="screen-quiz" hidden>
+  <div class="qhead">
+    <span class="pill" id="q-progress">1 / 10問</span>
+    <span class="pill">得点 <b id="q-score">0</b></span>
+    <span class="pill" id="q-streak" hidden>連続 <b>0</b></span>
+    <span class="sp"></span>
+    <span class="pill"><b id="q-time">0:00</b></span>
+    <button type="button" class="iconbtn" id="btn-pause" aria-label="一時停止">止める</button>
+  </div>
+  <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+
+  <div class="qcard">
+    <span class="catlabel" id="q-catlabel">四則・暗算ワザ</span>
+    <p class="qtext round" id="q-text"></p>
+    <p class="qsub" id="q-sub"></p>
+    <div class="hintbox" id="q-hint" hidden></div>
+    <button type="button" class="hintbtn" id="btn-hint">ヒントを見る（得点 10→6）</button>
+  </div>
+
+  <div class="choices" id="q-choices"></div>
+
+  <div id="q-keypad" hidden>
+    <div class="kp-display" id="kp-display"><span class="ph">答えを入れてね</span></div>
+    <div class="keypad" id="keypad"></div>
+  </div>
+
+  <div class="feedback" id="q-feedback" hidden>
+    <div class="verdict" id="fb-verdict"></div>
+    <div class="ansline" id="fb-ans"></div>
+    <div class="exp" id="fb-exp"></div>
+    <button type="button" class="nextbtn" id="btn-next">次の問題へ</button>
+  </div>
+</section>
+
+<!-- ================= RESULT ================= -->
+<section id="screen-result" hidden>
+  <div class="result-hero">
+    <div class="rank round" id="r-rank"></div>
+    <p class="msg" id="r-msg"></p>
+  </div>
+  <div class="result-grid" id="r-grid"></div>
+  <button type="button" class="startbtn round" id="btn-again">もう一回 同じ設定で</button>
+  <button type="button" class="speedbtn" id="btn-retry-wrong" hidden>間違えた問題だけ もう一回</button>
+  <button type="button" class="linkbtn" id="btn-home">コース選択に戻る</button>
+  <div class="review">
+    <h2>振り返り</h2>
+    <div id="r-review"></div>
+  </div>
+</section>
+
+<!-- ================= TRICKS ================= -->
+<section id="screen-tricks" hidden>
+  <div class="pagehead">
+    <button type="button" class="iconbtn" id="btn-tricks-back">← 戻る</button>
+    <h2 class="round">暗算テクニック集</h2>
+  </div>
+  <div id="trick-list"></div>
+  <button type="button" class="startbtn round" id="btn-tricks-start">覚えたらクイズへ出発！</button>
+</section>
+
+</main>
+
+<div class="overlay" id="pause-overlay" hidden>
+  <div class="box">
+    <h2 class="round">一時停止中</h2>
+    <p>バスを降りても大丈夫。<br>戻ってきたら続きから再開できるよ。</p>
+    <button type="button" class="nextbtn" id="btn-resume">続きから再開する</button>
+    <button type="button" class="linkbtn" id="btn-quit">やめてコース選択に戻る</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============ helpers ============ */
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+function fmt(n,dec){
+  const r = dec!=null ? n.toFixed(dec)
+    : Number.isInteger(n) ? String(n)
+    : String(Math.round(n*1000)/1000);
+  return r.replace("-","−");
+}
+function frac(n,d){ // reduced fraction string
+  if(d<0){n=-n;d=-d;}
+  const g=gcd(n,d)||1; n/=g; d/=g;
+  return d===1?String(n):n+"/"+d;
+}
+const sgn=n=>n<0?"("+n+")":String(n);        // (-3) style inside expressions
+const sgnTerm=n=>(n<0?" − "+Math.abs(n):" + "+n);
+
+/* numeric distractors */
+function numChoices(ans,dec,allowNeg){
+  const step = dec===2?0.1 : dec===1?0.1 :
+    Math.abs(ans)>=200?20 : Math.abs(ans)>=60?5 : Math.abs(ans)>=20?2 : 1;
+  const cand=[ans+step,ans-step,ans+2*step,ans-2*step,ans+10*(dec?step:1),
+    ans-10*(dec?step:1),-ans,ans+3*step,ans-3*step,ans+step/ (dec?10:1)];
+  const seen=new Set([fmt(ans,dec)]); const out=[];
+  for(const c of shuffle(cand)){
+    const v=dec!=null?Math.round(c*100)/100:Math.round(c);
+    const s=fmt(v,dec);
+    if(!allowNeg&&ans>=0&&v<0)continue;
+    if(!seen.has(s)&&isFinite(v)){seen.add(s);out.push(s);}
+    if(out.length===3)break;
+  }
+  let k=4;
+  while(out.length<3){const s=fmt(ans+k*step,dec);if(!seen.has(s)){seen.add(s);out.push(s);}k++;}
+  return shuffle([fmt(ans,dec),...out]);
+}
+function strChoices(ans,distractors){
+  const seen=new Set([ans]);const out=[];
+  for(const d of shuffle(distractors)){if(!seen.has(d)){seen.add(d);out.push(d);}if(out.length===3)break;}
+  return shuffle([ans,...out]);
+}
+/* problem factory: numeric answer */
+function P(cat,q,ans,o){
+  o=o||{};
+  return {cat,q,sub:o.sub||"",ans,ansDisp:o.ansDisp||fmt(ans,o.dec),
+    choices:o.choices||numChoices(ans,o.dec,o.signed||cat==="houteishiki"||cat==="shisoku"),hint:o.hint||"",exp:o.exp||"",
+    keypad:o.keypad!==false};
+}
+/* problem factory: string answer (choice only) */
+function PS(cat,q,ans,distractors,o){
+  o=o||{};
+  return {cat,q,sub:o.sub||"",ans,ansDisp:ans,choices:strChoices(ans,distractors),
+    hint:o.hint||"",exp:o.exp||"",keypad:false};
+}
+/* ============ generators (中学2年まで) ============ */
+/* level: 0=やさしい(中1中心) 1=ふつう(中2中心) 2=チャレンジ */
+const CATS=[
+ {id:"mix",  t:"ミックス",        d:"全コースからランダム"},
+ {id:"shisoku",t:"四則・暗算ワザ",d:"正負の数、計算の工夫"},
+ {id:"bun",  t:"分数・小数",      d:"分数の四則、小数の計算"},
+ {id:"houteishiki",t:"文字式・方程式",d:"代入、一次方程式、連立、一次関数"},
+ {id:"wari", t:"割合・速さ",      d:"百分率、比、速さ、平均"},
+ {id:"zukei",t:"図形・角度",      d:"面積・体積、角度、座標"},
+ {id:"seisuu",t:"整数・確率・データ",d:"約数・倍数、確率、中央値"},
+];
+const CATNAME={}; CATS.forEach(c=>CATNAME[c.id]=c.t);
+
+const GEN={};
+
+/* ---- 四則・暗算ワザ ---- */
+GEN.shisoku=[
+ L=>{const base=pick([100,200,300,400,500]);const d=R(2,9);const a=base-d;const b=R(23,L?89:59);
+   return P("shisoku",a+" + "+b+" = ?",a+b,{hint:a+" は "+base+" にあと "+d+"。先に "+base+" を作ろう。",
+   exp:"<b>キリのいい数を作る</b>のがコツ。"+a+" + "+d+" = "+base+" だから、"+b+" から "+d+" を借りて "+base+" + "+(b-d)+" = <b>"+(a+b)+"</b>。"});},
+ L=>{const base=pick([200,300,400,500,600]);const b=R(37,L?96:79);
+   return P("shisoku",base+" − "+b+" = ?",base-b,{hint:base+" − "+b+" は、"+(base-100)+" + (100 − "+b+") と考えると楽。",
+   exp:"<b>100のカタマリで考える</b>。100 − "+b+" = "+(100-b)+" だから、"+(base-100)+" + "+(100-b)+" = <b>"+(base-b)+"</b>。"});},
+ L=>{const a=R(13,L?89:49),b=R(3,9);
+   return P("shisoku",a+" × "+b+" = ?",a*b,{hint:a+" を "+(Math.floor(a/10)*10)+" と "+(a%10)+" に分けて、それぞれ × "+b+"。",
+   exp:"<b>分けてかける（分配法則）</b>。"+(Math.floor(a/10)*10)+" × "+b+" = "+(Math.floor(a/10)*10*b)+"、"+(a%10)+" × "+b+" = "+((a%10)*b)+"。合わせて <b>"+(a*b)+"</b>。"});},
+ L=>{const b=pick([12,16,20,24,28,32,36,40,44,48]); 
+   return P("shisoku","25 × "+b+" = ?",25*b,{hint:"25 × 4 = 100。"+b+" の中に 4 がいくつある？",
+   exp:"<b>25 × 4 = 100</b> を使う。"+b+" = 4 × "+(b/4)+" だから 100 × "+(b/4)+" = <b>"+(25*b)+"</b>。"});},
+ L=>{const kind=pick(L?["99","101","19","11","98"]:["11","19","101"]);const b=R(13,L?87:49);
+   const a=+kind;
+   const exp = kind==="99"?"<b>99 = 100 − 1</b>。"+b+" × 100 − "+b+" = "+(b*100)+" − "+b+" = <b>"+(a*b)+"</b>。"
+     : kind==="98"?"<b>98 = 100 − 2</b>。"+b+" × 100 − "+b+" × 2 = "+(b*100)+" − "+(b*2)+" = <b>"+(a*b)+"</b>。"
+     : kind==="101"?"<b>101 = 100 + 1</b>。"+b+" × 100 + "+b+" = "+(b*100)+" + "+b+" = <b>"+(a*b)+"</b>。"
+     : kind==="19"?"<b>19 = 20 − 1</b>。"+b+" × 20 − "+b+" = "+(b*20)+" − "+b+" = <b>"+(a*b)+"</b>。"
+     : "<b>11 = 10 + 1</b>。"+b+" × 10 + "+b+" = "+(b*10)+" + "+b+" = <b>"+(a*b)+"</b>。";
+   return P("shisoku",a+" × "+b+" = ?",a*b,{hint:a+" をキリのいい数との差・和で表してみよう。",exp});},
+ L=>{const a=R(6,L?48:30)*2;
+   if(Math.random()<.5) return P("shisoku",a+" × 5 = ?",a*5,{hint:"×5 は「÷2 して ×10」と同じ。",
+     exp:"<b>×5 = ÷2 × 10</b>。"+a+" ÷ 2 = "+(a/2)+"、×10 で <b>"+(a*5)+"</b>。"});
+   return P("shisoku",(a*5)+" ÷ 5 = ?",a,{hint:"÷5 は「×2 して ÷10」と同じ。",
+     exp:"<b>÷5 = ×2 ÷ 10</b>。"+(a*5)+" × 2 = "+(a*10)+"、÷10 で <b>"+a+"</b>。"});},
+ L=>{const b=R(3,9),q=R(12,L?89:49);
+   return P("shisoku",(b*q)+" ÷ "+b+" = ?",q,{hint:"答えの十の位から順に考えよう。"+b+" × 何十が "+(b*q)+" に近い？",
+   exp:b+" × "+(Math.floor(q/10)*10)+" = "+(b*Math.floor(q/10)*10)+"、残り "+(b*q-b*Math.floor(q/10)*10)+" は "+b+" × "+(q%10)+"。合わせて <b>"+q+"</b>。"});},
+ L=>{const a=R(4,L?38:20),b=R(3,L?35:18);const kind=R(0,3);
+   if(kind===0)return P("shisoku","(−"+a+") + "+b+" = ?",b-a,{hint:"数直線で、−"+a+" から右へ "+b+" 進むイメージ。",
+     exp:"符号が違うときは<b>絶対値の差</b>。|"+b+"| と |−"+a+"| の差は "+Math.abs(b-a)+"、符号は絶対値が大きい方。答えは <b>"+(b-a)+"</b>。"});
+   if(kind===1)return P("shisoku",a+" − (−"+b+") = ?",a+b,{hint:"「−(−」は「+」に直せるよ。",
+     exp:"<b>マイナスを引く＝プラスを足す</b>。"+a+" + "+b+" = <b>"+(a+b)+"</b>。"});
+   if(kind===2)return P("shisoku","(−"+a+") × (−"+b+") = ?",a*b,{hint:"マイナス × マイナス はプラス。",
+     exp:"<b>同符号のかけ算はプラス</b>。"+a+" × "+b+" = <b>"+(a*b)+"</b>。"});
+   return P("shisoku","(−"+(a*b)+") ÷ "+a+" = ?",-b,{hint:"符号を決めてから、絶対値どうしを割ろう。",
+     exp:"<b>異符号のわり算はマイナス</b>。"+(a*b)+" ÷ "+a+" = "+b+" だから <b>−"+b+"</b>。"});},
+ L=>{const a=R(3,20),b=R(3,9),c=R(3,9);
+   if(Math.random()<.5)return P("shisoku",a+" + "+b+" × "+c+" = ?",a+b*c,{hint:"かけ算が先。"+b+" × "+c+" を先に計算。",
+     exp:"<b>かけ算・わり算が先</b>。"+b+" × "+c+" = "+(b*c)+"、"+a+" + "+(b*c)+" = <b>"+(a+b*c)+"</b>。"});
+   return P("shisoku","("+a+" + "+b+") × "+c+" = ?",(a+b)*c,{hint:"かっこの中が先。"+a+" + "+b+" = "+(a+b)+"。",
+     exp:"<b>かっこの中が先</b>。"+(a+b)+" × "+c+" = <b>"+((a+b)*c)+"</b>。"});},
+ L=>{const a=R(3,L?15:12);const kind=R(0,2);
+   if(kind===0)return P("shisoku",a+"² = ?",a*a,{hint:a+"² は "+a+" × "+a+" のこと。",
+     exp:a+" × "+a+" = <b>"+(a*a)+"</b>。平方数は覚えると速いよ（11²=121、12²=144、13²=169…）。"});
+   if(kind===1)return P("shisoku","(−"+a+")² = ?",a*a,{hint:"かっこごと2乗するから、(−"+a+") × (−"+a+")。",
+     exp:"<b>かっこがあるとマイナスも2乗</b>される。(−"+a+") × (−"+a+") = <b>"+(a*a)+"</b>。"});
+   return P("shisoku","−"+a+"² = ?",-a*a,{hint:"かっこがないから、2乗するのは "+a+" だけ。マイナスはそのまま。",
+     exp:"<b>かっこがないとマイナスは2乗されない</b>。−("+a+" × "+a+") = <b>−"+(a*a)+"</b>。(−"+a+")² との違いに注意！"});},
+ L=>{const a=R(17,83),c=100-a,b=R(23,77);
+   return P("shisoku",a+" + "+b+" + "+c+" = ?",100+b,{hint:"足して100になるペアを探そう。",
+   exp:"<b>100になるペアを先に</b>。"+a+" + "+c+" = 100、100 + "+b+" = <b>"+(100+b)+"</b>。順番を変えてOKなのが足し算の強み。"});},
+ L=>{const a=pick([7,9,13,17,23,27,37]);const b=R(2,8),c=10-b;
+   return P("shisoku",a+" × "+b+" + "+a+" × "+c+" = ?",a*10,{hint:"両方に "+a+" がいる。"+a+" × ("+b+" + "+c+") にまとめられる。",
+   exp:"<b>共通な数をくくり出す</b>。"+a+" × ("+b+" + "+c+") = "+a+" × 10 = <b>"+(a*10)+"</b>。"});},
+];
+
+/* ---- 分数・小数 ---- */
+GEN.bun=[
+ L=>{const d=pick([5,7,8,9,11,12]);let n1=R(1,d-1),n2=R(1,d-1);if(n1+n2===d)n2=1;
+   const ans=frac(n1+n2,d);
+   return PS("bun",n1+"/"+d+" + "+n2+"/"+d+" = ?",ans,
+     [frac(n1+n2+1,d),frac(n1+n2,d+1),frac(Math.abs(n1-n2)||1,d),frac(n1+n2+2,d)],
+     {hint:"分母はそのまま、分子どうしを足すだけ。約分も忘れずに。",
+      exp:"分母は "+d+" のまま、分子は "+n1+" + "+n2+" = "+(n1+n2)+"。"+(gcd(n1+n2,d)>1?"約分して":"")+" <b>"+ans+"</b>。"});},
+ L=>{const pairs=[[1,2,1,3],[1,2,1,4],[2,3,1,6],[1,3,1,4],[3,4,1,6],[1,2,2,5],[2,3,1,4],[3,5,1,10],[1,4,1,6],[5,6,1,3]];
+   const [n1,d1,n2,d2]=pick(pairs);const den=lcm(d1,d2);
+   const num=n1*(den/d1)+n2*(den/d2);const ans=frac(num,den);
+   return PS("bun",n1+"/"+d1+" + "+n2+"/"+d2+" = ?",ans,
+     [frac(n1+n2,d1+d2),frac(num+1,den),frac(num,den+2),frac(Math.abs(num-2),den)],
+     {hint:"分母を "+den+" にそろえる（通分）と計算できる。",
+      exp:"通分すると "+(n1*(den/d1))+"/"+den+" + "+(n2*(den/d2))+"/"+den+" = "+num+"/"+den+(gcd(num,den)>1?"、約分して":"")+" <b>"+ans+"</b>。"});},
+ L=>{const d=pick([6,7,8,9,10,12]);const n1=R(3,d-1),n2=R(1,n1-1);const ans=frac(n1-n2,d);
+   return PS("bun",n1+"/"+d+" − "+n2+"/"+d+" = ?",ans,
+     [frac(n1+n2,d),frac(n1-n2+1,d),frac(n1-n2,d-1),frac(n1-n2+2,d)],
+     {hint:"分母はそのまま、分子どうしを引く。約分も確認。",
+      exp:"分子は "+n1+" − "+n2+" = "+(n1-n2)+"。"+(gcd(n1-n2,d)>1?"約分して":"")+" <b>"+ans+"</b>。"});},
+ L=>{const d=pick([3,4,5,6,8]);let n=R(1,d+2);if(n===d)n=d-1;const k=R(2,6);
+   if(Math.random()<.5){const ans=frac(n*k,d);
+     return PS("bun",n+"/"+d+" × "+k+" = ?",ans,
+       [frac(n*k,d*k),frac(n+k,d),frac(n*k+1,d),frac(n,d*k)],
+       {hint:"整数は分子にかける。分母はそのまま。",
+        exp:"分子に "+k+" をかけて "+(n*k)+"/"+d+(gcd(n*k,d)>1?"、約分して":"")+" <b>"+ans+"</b>。"});}
+   const ans=frac(n,d*k);
+   return PS("bun",n+"/"+d+" ÷ "+k+" = ?",ans,
+     [frac(n*k,d),frac(n,d+k),frac(n+1,d*k),frac(n*k,d*k)],
+     {hint:"÷"+k+" は ×1/"+k+" と同じ。分母に "+k+" がかかる。",
+      exp:"÷"+k+" = ×1/"+k+" だから分母は "+d+" × "+k+" = "+(d*k)+"。"+(gcd(n,d*k)>1?"約分して":"")+" <b>"+ans+"</b>。"});},
+ L=>{const pairs=[[2,3,4,5],[3,4,2,3],[5,6,5,9],[2,5,4,7],[3,8,9,4],[4,7,14,5],[5,8,10,3],[7,9,3,14]];
+   const [n1,d1,n2,d2]=pick(pairs);const ans=frac(n1*d2,d1*n2);
+   return PS("bun",n1+"/"+d1+" ÷ "+n2+"/"+d2+" = ?",ans,
+     [frac(n1*n2,d1*d2),frac(d1*n2,n1*d2),frac(n1*d2+1,d1*n2),frac(n1+d2,d1+n2)],
+     {hint:"分数で割るときは、割る数をひっくり返してかける。",
+      exp:"÷"+n2+"/"+d2+" は ×"+d2+"/"+n2+"。"+n1+"/"+d1+" × "+d2+"/"+n2+" = "+(n1*d2)+"/"+(d1*n2)+(gcd(n1*d2,d1*n2)>1?"、約分して":"")+" <b>"+ans+"</b>。途中で約分するともっと楽。"});},
+ L=>{const a=R(12,L?989:199)/10,b=R(11,99)/10;
+   if(Math.random()<.5)return P("bun",fmt(a,1)+" + "+fmt(b,1)+" = ?",Math.round((a+b)*10)/10,{dec:1,
+     hint:"小数点をそろえて、整数の足し算みたいに考えよう。",
+     exp:"10倍して考えると "+Math.round(a*10)+" + "+Math.round(b*10)+" = "+Math.round((a+b)*10)+"。10で割って <b>"+fmt(a+b,1)+"</b>。"});
+   const hi=Math.max(a,b),lo=Math.min(a,b);
+   return P("bun",fmt(hi,1)+" − "+fmt(lo,1)+" = ?",Math.round((hi-lo)*10)/10,{dec:1,
+     hint:"小数点をそろえて引こう。10倍して考えてもOK。",
+     exp:"10倍すると "+Math.round(hi*10)+" − "+Math.round(lo*10)+" = "+Math.round((hi-lo)*10)+"。10で割って <b>"+fmt(hi-lo,1)+"</b>。"});},
+ L=>{const a=R(11,99)/10,b=R(3,9);
+   return P("bun",fmt(a,1)+" × "+b+" = ?",Math.round(a*b*10)/10,{dec:1,
+     hint:"小数点を無視して "+Math.round(a*10)+" × "+b+" を計算し、最後に小数点を戻す。",
+     exp:Math.round(a*10)+" × "+b+" = "+Math.round(a*10)*b+"。小数点は1つ左へ動かして <b>"+fmt(a*b,1)+"</b>。"});},
+ L=>{const a=R(11,49)/10,b=R(11,29)/10;const ans=Math.round(a*b*100)/100;
+   return P("bun",fmt(a,1)+" × "+fmt(b,1)+" = ?",ans,{dec:2,
+     hint:"整数どうしで計算して、小数点の位置を最後に決める。",
+     exp:Math.round(a*10)+" × "+Math.round(b*10)+" = "+(Math.round(a*10)*Math.round(b*10))+"。小数点は合わせて2つぶん左へ。<b>"+fmt(ans,2)+"</b>。"});},
+ L=>{const b=R(3,9),q=R(12,89)/10;const a=Math.round(b*q*10)/10;
+   return P("bun",fmt(a,1)+" ÷ "+b+" = ?",q,{dec:1,
+     hint:"10倍して "+Math.round(a*10)+" ÷ "+b+" にすると整数のわり算になる。",
+     exp:"両方10倍…ではなく、"+fmt(a,1)+" = "+Math.round(a*10)+" ÷ 10 と見て、"+Math.round(a*10)+" ÷ "+b+" = "+fmt(q*10,0)+"、÷10 で <b>"+fmt(q,1)+"</b>。"});},
+ L=>{const table=[[1,2,"0.5"],[1,4,"0.25"],[3,4,"0.75"],[1,5,"0.2"],[2,5,"0.4"],[3,5,"0.6"],[4,5,"0.8"],[1,8,"0.125"],[3,8,"0.375"],[1,10,"0.1"]];
+   const [n,d,s]=pick(table);
+   if(Math.random()<.5)return PS("bun",n+"/"+d+" を小数で表すと？",s,
+     ["0."+n+d,fmt(n/d+0.1),fmt(Math.abs(n/d-0.05)),fmt(n/d+0.25),fmt(Math.abs(n/d-0.15)),"0."+d+n],
+     {hint:n+" ÷ "+d+" を計算してみよう。よく出る分数は覚えると速い。",
+      exp:n+" ÷ "+d+" = <b>"+s+"</b>。1/4=0.25、3/4=0.75、1/8=0.125 は暗記がおすすめ。"});
+   return PS("bun",s+" を分数で表すと？",n+"/"+d,
+     [frac(Math.round(parseFloat(s)*100),100)===n+"/"+d?"1/"+d:frac(Math.round(parseFloat(s)*100),100),
+      frac(n+1,d),frac(n,d+1),frac(n+2,d+2),frac(n+1,d+2),frac(n,d+3)],
+     {hint:s+" は「"+s.replace(".","")+" / 10"+(s.length>3?"0":"")+"」から約分できる。",
+      exp:s+" を分数にして約分すると <b>"+n+"/"+d+"</b>。"});},
+ L=>{const g=R(2,9);let a=R(2,9),b=R(2,9);if(a===b)b++;
+   const gg=gcd(a,b);a/=gg;b/=gg;
+   return PS("bun",(a*g)+" : "+(b*g)+" を最も簡単な整数の比にすると？",a+" : "+b,
+     [(a+1)+" : "+b,a+" : "+(b+1),b+" : "+a,(a*g)+" : "+b],
+     {hint:"両方を割れる数（公約数）で割っていこう。",
+      exp:"両方を "+g+" で割ると <b>"+a+" : "+b+"</b>。これ以上割れないか確認するのがポイント。"});},
+ L=>{const d=pick([6,8,9,10,12,14,15,16,18,20]);const n=R(2,d-1);const ans=frac(n,d);
+   if(ans===n+"/"+d)return GEN.bun[0](L);
+   return PS("bun",n+"/"+d+" を約分すると？",ans,
+     [frac(n+1,d),frac(n,d-1),frac(n-1,d),frac(n+2,d+2)],
+     {hint:"分子と分母を同じ数で割れるかな？",
+      exp:"分子と分母を "+gcd(n,d)+" で割って <b>"+ans+"</b>。"});},
+];
+
+/* ---- 文字式・方程式 ---- */
+GEN.houteishiki=[
+ L=>{const x=R(3,L?48:30)*(Math.random()<.3?-1:1),a=R(4,40);
+   return P("houteishiki","x + "+a+" = "+(x+a)+" のとき x = ?",x,{sub:"一次方程式",
+     hint:"+ "+a+" を右辺へ移項すると符号が変わる。",
+     exp:"移項して x = "+(x+a)+" − "+a+" = <b>"+x+"</b>。移項したら符号が変わるのがルール。"});},
+ L=>{const x=R(2,L?15:12)*(Math.random()<.35?-1:1);let a=R(2,9);if(Math.random()<.3)a=-a;
+   return P("houteishiki",(a===-1?"−":a)+"x = "+(a*x)+" のとき x = ?",x,{sub:"一次方程式",
+     hint:"両辺を "+a+" で割ろう。符号に注意。",
+     exp:"両辺を "+a+" で割って x = "+(a*x)+" ÷ "+sgn(a)+" = <b>"+x+"</b>。"});},
+ L=>{const x=R(2,L?14:10)*(Math.random()<.3?-1:1);const a=R(2,8);const b=R(3,25)*(Math.random()<.4?-1:1);
+   return P("houteishiki",a+"x"+sgnTerm(b)+" = "+(a*x+b)+" のとき x = ?",x,{sub:"一次方程式",
+     hint:"まず "+b+" を移項して、"+a+"x = … の形にしよう。",
+     exp:"移項して "+a+"x = "+(a*x+b)+" − ("+b+") = "+(a*x)+"。両辺を "+a+" で割って x = <b>"+x+"</b>。"});},
+ L=>{const a=pick([2,3,4,6]);const x=a*R(2,12);
+   if(L&&Math.random()<.5){const b=R(2,15);
+     return P("houteishiki","x/"+a+" + "+b+" = "+(x/a+b)+" のとき x = ?",x,{sub:"一次方程式",
+       hint:"まず + "+b+" を移項。x/"+a+" = "+(x/a)+" になる。",
+       exp:"移項して x/"+a+" = "+(x/a)+"。両辺に "+a+" をかけて x = <b>"+x+"</b>。"});}
+   return P("houteishiki","x/"+a+" = "+(x/a)+" のとき x = ?",x,{sub:"一次方程式",
+     hint:"両辺に "+a+" をかけると x だけが残る。",
+     exp:"両辺に "+a+" をかけて x = "+(x/a)+" × "+a+" = <b>"+x+"</b>。"});},
+ L=>{const x=R(3,30),a=x+R(4,40);
+   return P("houteishiki",a+" − x = "+(a-x)+" のとき x = ?",x,{sub:"一次方程式",
+     hint:"x = "+a+" − "+(a-x)+" と考えると速い。",
+     exp:"x を右辺、数を左辺に集めると x = "+a+" − "+(a-x)+" = <b>"+x+"</b>。"});},
+ L=>{const x=R(2,12)*(Math.random()<.3?-1:1);const a=R(2,6),b=R(2,9)*(Math.random()<.4?-1:1);
+   return P("houteishiki",a+"(x"+sgnTerm(b)+") = "+(a*(x+b))+" のとき x = ?",x,{sub:"一次方程式",
+     hint:"展開する前に、両辺を "+a+" で割ると楽。",
+     exp:"両辺を "+a+" で割ると x"+sgnTerm(b)+" = "+(x+b)+"。移項して x = <b>"+x+"</b>。展開より先に割るのが暗算のコツ。"});},
+ L=>{const x=R(2,9)*(Math.random()<.4?-1:1);const a=R(2,7),b=R(1,15)*(Math.random()<.4?-1:1);
+   if(L&&Math.random()<.5)return P("houteishiki","x = "+x+" のとき x²"+sgnTerm(b)+" = ?",x*x+b,{sub:"代入",
+     hint:"x² は ("+x+")²。マイナスでも2乗すればプラス。",
+     exp:"("+x+")² = "+(x*x)+"。"+(x*x)+sgnTerm(b)+" = <b>"+(x*x+b)+"</b>。負の数を代入するときはかっこをつけるのが鉄則。"});
+   return P("houteishiki","x = "+x+" のとき "+a+"x"+sgnTerm(b)+" = ?",a*x+b,{sub:"代入",
+     hint:a+"x は "+a+" × x。x に "+x+" を入れよう。",
+     exp:a+" × ("+x+")"+sgnTerm(b)+" = "+(a*x)+sgnTerm(b)+" = <b>"+(a*x+b)+"</b>。"});},
+ L=>{const a=R(2,9),b=R(2,9)*(Math.random()<.5?-1:1);
+   const coef=n=>(n===1?"":n===-1?"−":n)+"x";
+   const ans=coef(a+b);
+   const ds=[coef(a+Math.abs(b)),coef(a-b),coef(a*b),coef(a+b+1),coef(a+b-1),coef(a+b+2)].filter(s=>s!==ans);
+   return PS("houteishiki",a+"x"+(b<0?" − "+Math.abs(b):" + "+b)+"x を計算すると？",ans,ds,{sub:"文字式",
+     hint:"x の係数どうしを計算するだけ。",
+     exp:"係数は "+a+" + ("+b+") = "+(a+b)+"。答えは <b>"+ans+"</b>。文字の部分はそのまま。"});},
+ L=>{const a=R(2,9),b=R(2,12)*(Math.random()<.4?-1:1);
+   if(Math.random()<.5)return P("houteishiki",a+"(x"+sgnTerm(b)+") を展開したとき、x の係数は？",a,{sub:"展開",
+     hint:"展開すると "+a+"x"+sgnTerm(a*b)+" になる。",
+     exp:a+"(x"+sgnTerm(b)+") = "+a+"x"+sgnTerm(a*b)+"。x の係数は <b>"+a+"</b>。"});
+   return P("houteishiki",a+"(x"+sgnTerm(b)+") を展開したとき、定数項（数の部分）は？",a*b,{sub:"展開",
+     hint:a+" をかっこの中の両方にかける。"+a+" × ("+b+") は？",
+     exp:a+"(x"+sgnTerm(b)+") = "+a+"x"+sgnTerm(a*b)+"。定数項は <b>"+(a*b)+"</b>。符号のミスに注意。"});},
+ L=>{const x=R(3,15),y=R(2,12);
+   return P("houteishiki","x + y = "+(x+y)+"、x − y = "+(x-y)+" のとき x = ?",x,{sub:"連立方程式",
+     hint:"2つの式をそのまま足すと、y が消える。",
+     exp:"<b>足して文字を消す</b>のが連立方程式のコツ。辺々足すと 2x = "+(2*x)+"、x = <b>"+x+"</b>（y = "+y+"）。"});},
+ L=>{const a=R(2,6)*(Math.random()<.35?-1:1),b=R(1,12)*(Math.random()<.4?-1:1),x=R(2,9)*(Math.random()<.3?-1:1);
+   return P("houteishiki","一次関数 y = "+(a===-1?"−":fmt(a))+"x"+sgnTerm(b)+" で、x = "+fmt(x)+" のとき y = ?",a*x+b,{sub:"一次関数",
+     hint:"x に "+x+" を代入して計算しよう。",
+     exp:"y = "+a+" × ("+x+")"+sgnTerm(b)+" = "+(a*x)+sgnTerm(b)+" = <b>"+(a*x+b)+"</b>。"});},
+ L=>{const a=R(2,8)*(Math.random()<.4?-1:1),b=R(1,15)*(Math.random()<.5?-1:1);
+   if(Math.random()<.5)return P("houteishiki","一次関数 y = "+(a===-1?"−":fmt(a))+"x"+sgnTerm(b)+" の傾きは？",a,{sub:"一次関数",
+     hint:"y = ax + b の a が傾き、b が切片。",
+     exp:"y = ax + b の形で、<b>x の係数が傾き</b>。傾きは <b>"+a+"</b>、切片は "+b+"。"});
+   return P("houteishiki","一次関数 y = "+(a===-1?"−":fmt(a))+"x"+sgnTerm(b)+" の切片は？",b,{sub:"一次関数",
+     hint:"y = ax + b の b が切片（x=0 のときの y）。",
+     exp:"<b>切片は定数項</b>の "+b+"。グラフが y 軸と交わる点が (0, "+b+")。"});},
+ L=>{const a=R(2,9),x=R(2,12);
+   if(Math.random()<.5)return P("houteishiki","y は x に比例し、比例定数は "+a+"。x = "+x+" のとき y = ?",a*x,{sub:"比例",
+     hint:"比例は y = ax の形。",
+     exp:"y = "+a+"x に x = "+x+" を代入して y = <b>"+(a*x)+"</b>。"});
+   const k=a*x;
+   return P("houteishiki","y は x に反比例し、y = "+k+"/x。x = "+a+" のとき y = ?",x,{sub:"反比例",
+     hint:"x に "+a+" を代入して "+k+" ÷ "+a+"。",
+     exp:"y = "+k+" ÷ "+a+" = <b>"+x+"</b>。反比例では x × y がいつも一定（"+k+"）。"});},
+];
+/* ---- 割合・速さ ---- */
+GEN.wari=[
+ L=>{const base=pick([200,300,400,500,600,800,1000,1200,1500,2000]);const p=pick([5,10,15,20,25,30,40,50,60,75,80,90]);
+   return P("wari",base+" の "+p+"% は？",base*p/100,{sub:"割合",
+     hint:p+"% は ×"+(p/100)+"。10% が "+(base/10)+" だと考えると速い。",
+     exp:"10% は "+(base/10)+"。"+p+"% はその "+(p/10)+" 倍で <b>"+(base*p/100)+"</b>。%は「10%を基準」にすると暗算しやすい。"});},
+ L=>{const price=pick([800,1000,1200,1500,2000,2400,3000,4000,5000]);const off=pick([10,20,25,30,40,50]);
+   const ans=price*(100-off)/100;
+   return P("wari",price+"円の品物が "+off+"%引き。値段は？",ans,{sub:"割合",ansDisp:ans+"円",
+     choices:numChoices(ans).map(s=>s+"円"),
+     hint:off+"%引きは、元の "+(100-off)+"% を払うということ。",
+     exp:"払うのは "+(100-off)+"% ぶん。"+price+" × "+((100-off)/100)+" = <b>"+ans+"円</b>。引く分を計算するより速い。"});},
+ L=>{const base=pick([200,400,500,800,1000,2000]);const p=pick([10,20,25,50]);
+   return P("wari",base+" が "+p+"% 増えると？",base*(100+p)/100,{sub:"割合",
+     hint:"増えた後は元の "+(100+p)+"% になる。",
+     exp:base+" × "+((100+p)/100)+" = <b>"+(base*(100+p)/100)+"</b>。「増えた後は何%か」で考えると一発。"});},
+ L=>{const [base,p]=pick([[40,25],[40,50],[40,75],[80,25],[80,50],[80,75],[200,15],[200,35],[200,45],[250,20],[250,40],[250,60],[400,15],[400,35],[500,12],[500,24],[500,36],[500,48]]);
+   return P("wari",base+" のうち "+(base*p/100)+" は何%？",p,{sub:"割合",ansDisp:p+"%",
+     choices:numChoices(p).map(s=>s+"%"),
+     hint:(base*p/100)+" ÷ "+base+" を計算して ×100。",
+     exp:(base*p/100)+" ÷ "+base+" = "+(p/100)+"。%に直すと <b>"+p+"%</b>。"});},
+ L=>{let a=R(2,7),b=R(2,9);if(a===b)b++;const unit=pick([10,20,30,50,100]);const total=(a+b)*unit;
+   return P("wari",total+"円を "+a+" : "+b+" の比で分けると、多い方は何円？",Math.max(a,b)*unit,
+     {sub:"比",ansDisp:Math.max(a,b)*unit+"円",choices:numChoices(Math.max(a,b)*unit).map(s=>s+"円"),
+     hint:"全体を "+(a+b)+" 等分した1つ分を先に出そう。",
+     exp:"1つ分は "+total+" ÷ "+(a+b)+" = "+unit+"円。多い方は "+Math.max(a,b)+" つ分で <b>"+(Math.max(a,b)*unit)+"円</b>。"});},
+ L=>{const v=pick([3,4,5,6,12,15,20,30,40,60]);const t=R(2,6);
+   const kind=R(0,2);
+   if(kind===0)return P("wari","時速 "+v+"km で "+t+"時間進むと何km？",v*t,{sub:"速さ",ansDisp:(v*t)+"km",
+     choices:numChoices(v*t).map(s=>s+"km"),
+     hint:"道のり = 速さ × 時間。",
+     exp:v+" × "+t+" = <b>"+(v*t)+"km</b>。速さの3公式は「き・は・じ」の位置で覚えよう。"});
+   if(kind===1)return P("wari",(v*t)+"km を "+t+"時間で進むと時速何km？",v,{sub:"速さ",ansDisp:"時速"+v+"km",
+     choices:numChoices(v).map(s=>"時速"+s+"km"),
+     hint:"速さ = 道のり ÷ 時間。",
+     exp:(v*t)+" ÷ "+t+" = <b>時速"+v+"km</b>。"});
+   return P("wari","時速 "+v+"km で "+(v*t)+"km 進むのに何時間？",t,{sub:"速さ",ansDisp:t+"時間",
+     choices:numChoices(t).map(s=>s+"時間"),
+     hint:"時間 = 道のり ÷ 速さ。",
+     exp:(v*t)+" ÷ "+v+" = <b>"+t+"時間</b>。"});},
+ L=>{const [v,min]=pick([[60,15],[60,30],[80,15],[80,30],[100,30],[120,10],[120,20],[150,20],[200,15],[240,10],[300,20],[90,20]]);
+   const ans=v*min;
+   return P("wari","分速 "+v+"m で "+min+"分歩くと何m？",ans,{sub:"速さ",ansDisp:ans+"m",
+     choices:numChoices(ans).map(s=>s+"m"),
+     hint:"道のり = 速さ × 時間。そのままかけるだけ。",
+     exp:v+" × "+min+" = <b>"+ans+"m</b>。単位（分速と分）がそろっているか確認するのが大事。"});},
+ L=>{const n=pick([4,5]);const avg=R(6,20);const vals=[];let sum=0;
+   for(let i=0;i<n-1;i++){const v=avg+R(-4,4);vals.push(v);sum+=v;}
+   vals.push(avg*n-sum);
+   return P("wari",vals.join("、")+" の平均は？",avg,{sub:"平均",
+     hint:"全部足して "+n+" で割る。合計は "+(avg*n)+" になるはず…",
+     exp:"合計は "+vals.join(" + ")+" = "+(avg*n)+"。"+(avg*n)+" ÷ "+n+" = <b>"+avg+"</b>。平均の近くに集まっているか見ると検算できる。"});},
+ L=>{const conv=pick([
+   ()=>{const v=R(2,15)/10;return[""+fmt(v,1)+"km は何m？",v*1000,"m","1km = 1000m。小数点を3つ右へ。"];},
+   ()=>{const v=R(2,30)*100;return[v+"cm は何m？",v/100,"m","100cm = 1m。÷100 する。"];},
+   ()=>{const v=R(2,25)/10;return[fmt(v,1)+"L は何mL？",v*1000,"mL","1L = 1000mL。"];},
+   ()=>{const v=R(2,9);return[v+"時間は何分？",v*60,"分","1時間 = 60分。"];},
+   ()=>{const v=pick([90,120,150,180,210,240]);return[v+"分は何時間？",v/60,"時間","60分 = 1時間。÷60 する。"];},
+   ()=>{const v=R(2,20)*100;return[v+"g は何kg？",v/1000,"kg","1000g = 1kg。"];},
+  ])();
+   return P("wari",conv[0],conv[1],{sub:"単位",ansDisp:fmt(conv[1])+conv[2],
+     choices:numChoices(conv[1]).map(s=>s+conv[2]),
+     hint:conv[3],exp:conv[3]+" 答えは <b>"+fmt(conv[1])+conv[2]+"</b>。"});},
+ L=>{const total=pick([100,200,300,400,500]);const p=pick([4,5,8,10,12,15,20]);
+   const salt=total*p/100;
+   return P("wari",p+"%の食塩水 "+total+"g に含まれる食塩は何g？",salt,{sub:"濃度",ansDisp:salt+"g",
+     choices:numChoices(salt).map(s=>s+"g"),
+     hint:"食塩の量 = 食塩水 × 濃度（"+(p/100)+"）。",
+     exp:total+" × "+(p/100)+" = <b>"+salt+"g</b>。濃度の問題は「塩 = 全体 × %」が基本。"});},
+ L=>{const d=pick([2,3,4,5,6,8]);let n=R(1,d-1);while(gcd(n,d)>1&&n>1)n--;const unit=pick([10,20,30,60]);const total=d*unit;
+   return P("wari",total+" の "+n+"/"+d+" は？",n*unit,{sub:"割合",
+     hint:"まず "+total+" ÷ "+d+" で「1/"+d+" ぶん」を出そう。",
+     exp:total+" ÷ "+d+" = "+unit+" が1つ分。"+n+" つ分で <b>"+(n*unit)+"</b>。"});},
+];
+
+/* ---- 図形・角度 ---- */
+GEN.zukei=[
+ L=>{const b=R(4,L?24:16),h=R(3,14);const ans=b*h/2;
+   return P("zukei","底辺 "+b+"cm、高さ "+h+"cm の三角形の面積は？",ans,{sub:"面積",ansDisp:ans+"cm²",
+     choices:numChoices(ans).map(s=>s+"cm²"),
+     hint:"三角形の面積 = 底辺 × 高さ ÷ 2。",
+     exp:b+" × "+h+" ÷ 2 = <b>"+ans+"cm²</b>。÷2 を忘れるのが一番多いミス。"});},
+ L=>{if(Math.random()<.5){const b=R(4,20),h=R(3,15);
+     return P("zukei","底辺 "+b+"cm、高さ "+h+"cm の平行四辺形の面積は？",b*h,{sub:"面積",ansDisp:(b*h)+"cm²",
+       choices:numChoices(b*h).map(s=>s+"cm²"),
+       hint:"平行四辺形は 底辺 × 高さ。÷2 はしない。",
+       exp:b+" × "+h+" = <b>"+(b*h)+"cm²</b>。三角形と違って ÷2 がないのがポイント。"});}
+   const a=R(3,12),b=a+R(2,10),h=pick([4,6,8,10]);const ans=(a+b)*h/2;
+   return P("zukei","上底 "+a+"cm、下底 "+b+"cm、高さ "+h+"cm の台形の面積は？",ans,{sub:"面積",ansDisp:ans+"cm²",
+     choices:numChoices(ans).map(s=>s+"cm²"),
+     hint:"台形 =（上底 + 下底）× 高さ ÷ 2。",
+     exp:"("+a+" + "+b+") × "+h+" ÷ 2 = <b>"+ans+"cm²</b>。"});},
+ L=>{const r=pick([2,3,4,5,6,8,10]);
+   if(Math.random()<.5){const ans=Math.round(2*3.14*r*100)/100;
+     return P("zukei","半径 "+r+"cm の円の円周は？（π=3.14）",ans,{sub:"円",dec:2,ansDisp:fmt(ans,2)+"cm",
+       choices:numChoices(ans,2).map(s=>s+"cm"),
+       hint:"円周 = 直径 × 3.14。直径は "+(2*r)+"cm。",
+       exp:(2*r)+" × 3.14 = <b>"+fmt(ans,2)+"cm</b>。3.14 × 偶数はよく出るから覚えると速い。"}) ;}
+   const ans=Math.round(3.14*r*r*100)/100;
+   return P("zukei","半径 "+r+"cm の円の面積は？（π=3.14）",ans,{sub:"円",dec:2,ansDisp:fmt(ans,2)+"cm²",
+     choices:numChoices(ans,2).map(s=>s+"cm²"),
+     hint:"円の面積 = 半径 × 半径 × 3.14。",
+     exp:r+" × "+r+" × 3.14 = "+(r*r)+" × 3.14 = <b>"+fmt(ans,2)+"cm²</b>。"});},
+ L=>{const a=R(2,9),b=R(2,9),c=R(2,9);
+   if(Math.random()<.5)return P("zukei","たて "+a+"cm、横 "+b+"cm、高さ "+c+"cm の直方体の体積は？",a*b*c,
+     {sub:"体積",ansDisp:(a*b*c)+"cm³",choices:numChoices(a*b*c).map(s=>s+"cm³"),
+     hint:"体積 = たて × 横 × 高さ。",
+     exp:a+" × "+b+" × "+c+" = <b>"+(a*b*c)+"cm³</b>。"});
+   const s=R(2,8);
+   return P("zukei","1辺 "+s+"cm の立方体の表面積は？",6*s*s,{sub:"表面積",ansDisp:(6*s*s)+"cm²",
+     choices:numChoices(6*s*s).map(x=>x+"cm²"),
+     hint:"正方形の面が6つある。1つの面は "+s+" × "+s+"。",
+     exp:"1面は "+(s*s)+"cm²、それが6面で <b>"+(6*s*s)+"cm²</b>。"});},
+ L=>{let a=R(25,90),b=R(25,90);if(a+b>=165)b=60;
+   return P("zukei","三角形の2つの角が "+a+"° と "+b+"°。残りの角は？",180-a-b,{sub:"角度",ansDisp:(180-a-b)+"°",
+     choices:numChoices(180-a-b).map(s=>s+"°"),
+     hint:"三角形の内角の和は 180°。",
+     exp:"180 − "+a+" − "+b+" = <b>"+(180-a-b)+"°</b>。"});},
+ L=>{const n=pick([5,6,8,9,10,12]);const sum=(n-2)*180;
+   if(Math.random()<.5)return P("zukei","正"+n+"角形の内角の和は？",sum,{sub:"角度",ansDisp:sum+"°",
+     choices:numChoices(sum).map(s=>s+"°"),
+     hint:"n角形の内角の和 = 180° × (n − 2)。",
+     exp:"180 × ("+n+" − 2) = <b>"+sum+"°</b>。"});
+   return P("zukei","正"+n+"角形の1つの内角は？",sum/n,{sub:"角度",ansDisp:(sum/n)+"°",
+     choices:numChoices(sum/n).map(s=>s+"°"),
+     hint:"内角の和 "+sum+"° を "+n+" で割る。外角 360÷"+n+" から引いてもOK。",
+     exp:"内角の和は "+sum+"°、÷"+n+" で <b>"+(sum/n)+"°</b>。外角は "+(360/n)+"° で、180 − "+(360/n)+" でも同じ。"});},
+ L=>{const a=R(35,145);
+   const kind=pick(["同位角","錯角","対頂角"]);
+   if(Math.random()<.5)return P("zukei",kind==="対頂角"?"対頂角の片方が "+a+"° のとき、もう片方は？":"平行線の"+kind+"が "+a+"° のとき、もう一方の"+kind+"は？",a,{sub:"平行線と角",ansDisp:a+"°",
+     choices:numChoices(a).map(s=>s+"°"),
+     hint:kind+"は等しくなるのがルール。",
+     exp:(kind==="対頂角"?"<b>対頂角は等しい</b>。":"平行線では<b>"+kind+"は等しい</b>。")+"答えは <b>"+a+"°</b>。"});
+   return P("zukei","一直線上に並ぶ2つの角のうち、片方が "+a+"°。もう片方は？",180-a,{sub:"角度",ansDisp:(180-a)+"°",
+     choices:numChoices(180-a).map(s=>s+"°"),
+     hint:"一直線は 180°。",
+     exp:"180 − "+a+" = <b>"+(180-a)+"°</b>。同側内角（平行線の同じ側）も和が180°になる。"});},
+ L=>{const r=pick([3,4,5,6,10]);const h=R(3,12);const ans=Math.round(3.14*r*r*h*100)/100;
+   return P("zukei","底面の半径 "+r+"cm、高さ "+h+"cm の円柱の体積は？（π=3.14）",ans,{sub:"体積",dec:2,ansDisp:fmt(ans,2)+"cm³",
+     choices:numChoices(ans,2).map(s=>s+"cm³"),
+     hint:"円柱の体積 = 底面積 × 高さ。底面積は "+r+" × "+r+" × 3.14。",
+     exp:"底面積 "+fmt(3.14*r*r,2)+"cm² × 高さ "+h+" = <b>"+fmt(ans,2)+"cm³</b>。柱体の体積は全部「底面積×高さ」。"});},
+ L=>{const r=pick([4,6,8,10,12]);const deg=pick([90,180,60,120]);const ans=Math.round(2*3.14*r*deg/360*100)/100;
+   return P("zukei","半径 "+r+"cm、中心角 "+deg+"° の扇形の弧の長さは？（π=3.14）",ans,{sub:"扇形",dec:2,ansDisp:fmt(ans,2)+"cm",
+     choices:numChoices(ans,2).map(s=>s+"cm"),
+     hint:"円周全体の "+deg+"/360 ぶん。円周は "+fmt(2*3.14*r,2)+"cm。",
+     exp:"円周 "+fmt(2*3.14*r,2)+" × "+deg+"/360 = <b>"+fmt(ans,2)+"cm</b>。扇形は「円の何分のいくつか」で考える。"});},
+ L=>{const x1=R(-6,4),y1=R(-6,4);const dx=pick([2,4,6,8,-2,-4]),dy=pick([2,4,6,-2,-4]);
+   const x2=x1+dx,y2=y1+dy;
+   if(Math.random()<.5)return P("zukei","2点 A("+fmt(x1)+", "+fmt(y1)+")、B("+fmt(x2)+", "+fmt(y2)+") の中点の x 座標は？",(x1+x2)/2,{sub:"座標",signed:true,
+     hint:"中点は x どうし、y どうしの平均。",
+     exp:"("+x1+" + "+sgn(x2)+") ÷ 2 = <b>"+((x1+x2)/2)+"</b>。中点は ("+((x1+x2)/2)+", "+((y1+y2)/2)+")。"});
+   return P("zukei","2点 A("+fmt(x1)+", "+fmt(y1)+")、B("+fmt(x2)+", "+fmt(y2)+") の中点の y 座標は？",(y1+y2)/2,{sub:"座標",signed:true,
+     hint:"中点は x どうし、y どうしの平均。",
+     exp:"("+y1+" + "+sgn(y2)+") ÷ 2 = <b>"+((y1+y2)/2)+"</b>。中点は ("+((x1+x2)/2)+", "+((y1+y2)/2)+")。"});},
+];
+
+/* ---- 整数・確率・データ ---- */
+GEN.seisuu=[
+ L=>{const g=R(2,9);let a=R(2,9),b=R(2,9);const gg=gcd(a,b);a/=gg;b/=gg;
+   return P("seisuu",(a*g)+" と "+(b*g)+" の最大公約数は？",g,{sub:"約数・倍数",
+     hint:"両方を割れる一番大きい数を探そう。",
+     exp:(a*g)+" = "+g+" × "+a+"、"+(b*g)+" = "+g+" × "+b+"。共通する一番大きい約数は <b>"+g+"</b>。"});},
+ L=>{let a=R(3,12),b=R(3,15);if(a===b)b++;
+   return P("seisuu",a+" と "+b+" の最小公倍数は？",lcm(a,b),{sub:"約数・倍数",
+     hint:a+" の倍数を順に言って、"+b+" でも割れるものを探そう。",
+     exp:a+" の倍数の中で "+b+" でも割れる一番小さい数は <b>"+lcm(a,b)+"</b>。"});},
+ L=>{const n=pick([12,16,18,20,24,28,30,36,40,48]);
+   let cnt=0;const divs=[];for(let i=1;i<=n;i++)if(n%i===0){cnt++;divs.push(i);}
+   return P("seisuu",n+" の約数は全部で何個？",cnt,{sub:"約数・倍数",ansDisp:cnt+"個",
+     choices:numChoices(cnt).map(s=>s+"個"),
+     hint:"ペアで探すと漏れない。1×"+n+"、2×"+(n/2)+"…",
+     exp:"約数は "+divs.join("、")+" の <b>"+cnt+"個</b>。ペアで数えると数え漏らしがない。"});},
+ L=>{const primes=[2,3,5,7,11,13,17,19,23,29,31,37];
+   const p=pick(primes.slice(2));
+   const comps=shuffle([9,15,21,25,27,33,35,39,49,51,57,63,65,77,81,87,91,1]);
+   return PS("seisuu","次のうち素数はどれ？",String(p),
+     comps.slice(0,5).map(String),
+     {sub:"素数",hint:"素数は、1と自分自身でしか割れない数。",
+      exp:"<b>"+p+"</b> は1と"+p+"でしか割れないから素数。偶数は2以外すべて素数じゃない、が近道。"});},
+ L=>{const a=R(2,5),n=R(2,4);
+   return P("seisuu",a+" の "+n+" 乗（"+a+"^"+n+"）は？",Math.pow(a,n),{sub:"累乗",
+     hint:a+" を "+n+" 回かける。"+Array(n).fill(a).join(" × ")+"。",
+     exp:Array(n).fill(a).join(" × ")+" = <b>"+Math.pow(a,n)+"</b>。2の累乗（2,4,8,16,32,64…）は覚えると便利。"});},
+ L=>{const a=R(2,15),d=R(2,9)*(Math.random()<.3?-1:1);const terms=[0,1,2,3].map(i=>a+d*i);
+   if(L&&Math.random()<.5){const n=R(6,10);
+     return P("seisuu",terms.join("、")+"、… と続く数列の "+n+" 番目の数は？",a+d*(n-1),{sub:"規則性",
+       hint:"1つ進むごとに "+d+" ずつ変わる。"+n+" 番目は最初から "+(n-1)+" 回進んだ場所。",
+       exp:"最初 "+a+" に "+d+" を "+(n-1)+" 回足して "+a+" + "+(d*(n-1))+" = <b>"+(a+d*(n-1))+"</b>。"});}
+   return P("seisuu",terms.join("、")+"、？ に入る数は？",a+d*4,{sub:"規則性",
+     hint:"となりとの差を見てみよう。",
+     exp:"差は毎回 "+d+"。"+terms[3]+" + ("+d+") = <b>"+(a+d*4)+"</b>。"});},
+ L=>{const kind=R(0,2);
+   if(kind===0){const t=R(2,6);const ans=frac(1,6);
+     return PS("seisuu","サイコロを1回振って、"+t+" の目が出る確率は？",ans,
+       ["1/3","1/2","2/6","1/12"],{sub:"確率",
+       hint:"全部で6通り、そのうち "+t+" は1通り。",
+       exp:"起こり方は6通り、"+t+" は1通り。確率は <b>1/6</b>。"});}
+   if(kind===1){const k=pick([2,3,4]);const ans=frac(k,6);
+     return PS("seisuu","サイコロを1回振って、"+k+" 以下の目が出る確率は？",ans,
+       [frac(k+1,6),frac(k,5),"1/6",frac(6-k,6)],{sub:"確率",
+       hint:"当てはまる目は 1〜"+k+" の "+k+" 通り。約分も忘れずに。",
+       exp:"当てはまるのは "+k+" 通り / 全部6通り = "+k+"/6"+(gcd(k,6)>1?"、約分して":"")+" <b>"+ans+"</b>。"});}
+   const red=R(2,5),blue=R(2,5);const ans=frac(red,red+blue);
+   return PS("seisuu","赤玉 "+red+"個、白玉 "+blue+"個の袋から1個引いて赤玉が出る確率は？",ans,
+     [frac(blue,red+blue),frac(red,blue),frac(red+1,red+blue),frac(1,red+blue)],{sub:"確率",
+     hint:"全体は "+(red+blue)+" 個。そのうち赤は "+red+" 個。",
+     exp:"赤 "+red+" 個 / 全体 "+(red+blue)+" 個"+(gcd(red,red+blue)>1?"、約分して":"")+" <b>"+ans+"</b>。"});},
+ L=>{const n=pick([3,4]);
+   if(Math.random()<.5)return P("seisuu",n+" 人が1列に並ぶ並び方は何通り？",n===3?6:24,{sub:"場合の数",ansDisp:(n===3?6:24)+"通り",
+     choices:numChoices(n===3?6:24).map(s=>s+"通り"),
+     hint:"先頭は "+n+" 通り、次は "+(n-1)+" 通り…とかけていく。",
+     exp:Array.from({length:n},(_,i)=>n-i).join(" × ")+" = <b>"+(n===3?6:24)+"通り</b>。"});
+   const m=R(4,6);
+   return P("seisuu",m+" 人から2人の代表を選ぶ選び方は何通り？",m*(m-1)/2,{sub:"場合の数",ansDisp:(m*(m-1)/2)+"通り",
+     choices:numChoices(m*(m-1)/2).map(s=>s+"通り"),
+     hint:"順番は関係ない。"+m+" × "+(m-1)+" を2で割る。",
+     exp:m+" × "+(m-1)+" ÷ 2 = <b>"+(m*(m-1)/2)+"通り</b>。順番を区別しない分、÷2 が必要。"});},
+ L=>{const vals=shuffle([R(2,20),R(2,20),R(2,20),R(2,20),R(2,20)]);
+   const sorted=vals.slice().sort((a,b)=>a-b);const med=sorted[2];
+   return P("seisuu",vals.join("、")+" の中央値は？",med,{sub:"データ",
+     hint:"小さい順に並べ替えて、真ん中（3番目）を見よう。",
+     exp:"並べ替えると "+sorted.join("、")+"。真ん中は <b>"+med+"</b>。"});},
+ L=>{const vals=[R(3,15),R(3,15),R(3,15),R(3,15)];const mx=Math.max(...vals),mn=Math.min(...vals);
+   return P("seisuu",vals.join("、")+" の範囲（最大値 − 最小値）は？",mx-mn,{sub:"データ",
+     hint:"最大値は "+mx+"、最小値は "+mn+"。",
+     exp:mx+" − "+mn+" = <b>"+(mx-mn)+"</b>。データの散らばり具合を表す数だよ。"});},
+ L=>{const kind=R(0,1);
+   if(kind===0){const a=pick([3,5,7,9,11,13,15]);
+     const opts=shuffle([a*3,a*3+1,a*3+2,a*3+4]);
+     return PS("seisuu","次のうち3の倍数はどれ？",String(a*3),
+       opts.filter(v=>v!==a*3).map(String),{sub:"倍数",
+       hint:"各位の数字の和が3の倍数なら、その数は3の倍数。",
+       exp:"<b>"+(a*3)+"</b> は各位の和が "+String(a*3).split("").join("+")+" = "+String(a*3).split("").reduce((s,c)=>s+ +c,0)+" で3の倍数。だから元の数も3の倍数。"});}
+   const vals=shuffle([-R(2,9),-R(10,20),R(1,9),0]);
+   const mx=Math.max(...vals);
+   return PS("seisuu","次のうち一番大きい数はどれ？",String(mx),
+     vals.filter(v=>v!==mx).map(String),{sub:"正負の数",
+     hint:"数直線で右にあるほど大きい。マイナスは0より小さい。",
+     exp:"正の数 ＞ 0 ＞ 負の数。一番大きいのは <b>"+mx+"</b>。マイナスどうしは絶対値が小さい方が大きい。"});},
+];
+/* ============ tricks ============ */
+const TRICKS=[
+ ["キリのいい数を作る","198 のような数は「200 − 2」と見る。足し算・かけ算が一気に楽になる。","198 + 57 → 200 + 55 = 255 ／ 99 × 7 → 700 − 7 = 693"],
+ ["100になるペアを先に","3つ以上の足し算は、足して100（や10）になるペアから計算する。順番を変えてOK。","37 + 58 + 63 → (37 + 63) + 58 = 158"],
+ ["分けてかける（分配法則）","2けた × 1けた は、十の位と一の位に分けてそれぞれかける。","47 × 6 → 40×6 + 7×6 = 240 + 42 = 282"],
+ ["25 × 4 = 100 を使う","25 が出たら、相手の中に 4 がいくつあるかを見る。125 × 8 = 1000 も同じ仲間。","25 × 36 → 100 × 9 = 900"],
+ ["×5 は ÷2 して ×10","5 をかけるより、半分にして10倍する方が速いことが多い。÷5 は逆に ×2 して ÷10。","68 × 5 → 34 × 10 = 340"],
+ ["共通な数をくくり出す","同じ数が両方にいたら、まとめて1回のかけ算にする。","13 × 7 + 13 × 3 → 13 × 10 = 130"],
+ ["符号を先に決める","正負の計算は、まず符号（プラスかマイナスか）を決めてから絶対値を計算する。","(−6) × (−4) → 符号は +、6 × 4 = 24"],
+ ["(−a)² と −a² の違い","かっこがあるとマイナスも2乗されてプラス。かっこがないとマイナスはそのまま残る。","(−3)² = 9 ／ −3² = −9"],
+ ["方程式は「割れるなら先に割る」","a(x + b) = c の形は、展開する前に両辺を a で割ると数が小さくなる。","3(x + 4) = 27 → x + 4 = 9 → x = 5"],
+ ["%は10%を基準に","10% は小数点を1つ左へ動かすだけ。そこから倍にすれば他の%も出せる。","800 の 30% → 10% は 80、×3 で 240"],
+ ["よく出る分数⇔小数を暗記","1/4 = 0.25、3/4 = 0.75、1/5 = 0.2、1/8 = 0.125。覚えると割合も確率も速くなる。","3/4 時間 = 0.75 時間 = 45分"],
+ ["平方数を覚える","11² = 121、12² = 144、13² = 169、14² = 196、15² = 225。図形や式の計算で効いてくる。","半径12cmの円 → 144 × 3.14"],
+];
+
+/* ============ state ============ */
+const settings={cat:"mix",level:1,count:10,style:"choice"};
+let quiz=null; // {mode:'normal'|'speed',qs:[],idx,score,streak,bestStreak,correct,log:[],hintUsed,answered,elapsed,remain,timer,paused,retryList}
+let kpValue="";
+
+function genOne(cat,level,style,seen){
+  const cats = cat==="mix" ? Object.keys(GEN) : [cat];
+  for(let t=0;t<60;t++){
+    const c=pick(cats);
+    const g=pick(GEN[c]);
+    let q; try{ q=g(level); }catch(e){ continue; }
+    if(!q||!q.q) continue;
+    if(style==="keypad"&&!q.keypad) continue;
+    if(seen&&seen.has(q.q)) continue;
+    if(seen)seen.add(q.q);
+    return q;
+  }
+  return null;
+}
+function buildQuestions(cat,level,count,style){
+  const seen=new Set();const qs=[];
+  while(qs.length<count){
+    const q=genOne(cat,level,style,seen);
+    if(!q)break;
+    qs.push(q);
+  }
+  return qs;
+}
+
+/* ============ screens ============ */
+function show(id){
+  ["screen-home","screen-quiz","screen-result","screen-tricks"].forEach(s=>$(s).hidden=s!==id);
+  window.scrollTo(0,0);
+}
+
+/* home settings UI */
+function renderCats(){
+  $("cat-list").innerHTML=CATS.map(c=>
+    '<button type="button" class="cat'+(settings.cat===c.id?" on":"")+'" data-cat="'+c.id+'">'+
+    '<span class="t">'+c.t+'</span><span class="d" style="display:block">'+c.d+'</span></button>').join("");
+  document.querySelectorAll("#cat-list .cat").forEach(b=>b.onclick=()=>{settings.cat=b.dataset.cat;renderCats();});
+}
+function segWire(id,key,parse){
+  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    settings[key]=parse(b.dataset.v);
+    $(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));
+  });
+}
+renderCats();
+segWire("seg-level","level",Number);
+segWire("seg-count","count",Number);
+segWire("seg-style","style",String);
+
+/* ============ quiz flow ============ */
+function startQuiz(mode,retryQs){
+  const style = mode==="speed" ? "choice" : settings.style;
+  const qs = retryQs || (mode==="speed" ? [] : buildQuestions(settings.cat,settings.level,settings.count,style));
+  quiz={mode,style,qs,idx:0,score:0,streak:0,bestStreak:0,correct:0,log:[],
+        hintUsed:false,answered:false,elapsed:0,remain:60,paused:false,
+        seen:new Set(),timer:null,cat:settings.cat,level:settings.level};
+  if(mode==="speed") quiz.qs.push(genOne("mix",settings.level,"choice",quiz.seen));
+  show("screen-quiz");
+  startTimer();
+  renderQuestion();
+}
+function startTimer(){
+  stopTimer();
+  quiz.timer=setInterval(()=>{
+    if(!quiz||quiz.paused)return;
+    if(quiz.mode==="speed"){
+      quiz.remain-=0.1;
+      if(quiz.remain<=0){quiz.remain=0;updateHead();finishQuiz();return;}
+    }else quiz.elapsed+=0.1;
+    updateHead();
+  },100);
+}
+function stopTimer(){ if(quiz&&quiz.timer){clearInterval(quiz.timer);quiz.timer=null;} }
+function fmtTime(sec){sec=Math.floor(sec);return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");}
+
+function updateHead(){
+  if(!quiz)return;
+  const total=quiz.mode==="speed"?"∞":quiz.qs.length;
+  $("q-progress").textContent=(quiz.idx+1)+" / "+total+"問";
+  $("q-score").textContent=quiz.score;
+  const st=$("q-streak");
+  st.hidden=quiz.streak<2;
+  st.innerHTML="連続 <b>"+quiz.streak+"</b>";
+  $("q-time").textContent=quiz.mode==="speed"?Math.ceil(quiz.remain)+"秒":fmtTime(quiz.elapsed);
+  $("q-bar").style.width=quiz.mode==="speed"
+    ? (quiz.remain/60*100)+"%"
+    : (quiz.idx/quiz.qs.length*100)+"%";
+}
+
+function renderQuestion(){
+  const q=quiz.qs[quiz.idx];
+  quiz.hintUsed=false;quiz.answered=false;kpValue="";
+  $("q-catlabel").textContent=CATNAME[q.cat]||q.cat;
+  const qt=$("q-text");qt.textContent=q.q;
+  qt.classList.toggle("small",q.q.length>22);
+  $("q-sub").textContent=q.sub||"";
+  $("q-hint").hidden=true;
+  $("btn-hint").hidden = quiz.mode==="speed" || !q.hint;
+  $("q-feedback").hidden=true;
+  updateHead();
+
+  const ch=$("q-choices"),kp=$("q-keypad");
+  if(quiz.style==="keypad"){
+    ch.hidden=true;kp.hidden=false;
+    renderKeypad();renderKpDisplay();
+  }else{
+    kp.hidden=true;ch.hidden=false;
+    ch.innerHTML="";
+    q.choices.forEach(c=>{
+      const b=document.createElement("button");
+      b.type="button";b.className="choice round";b.textContent=c;
+      b.onclick=()=>answer(c,b);
+      ch.appendChild(b);
+    });
+  }
+}
+
+$("btn-hint").onclick=()=>{
+  const q=quiz.qs[quiz.idx];
+  quiz.hintUsed=true;
+  $("q-hint").textContent="ヒント："+q.hint;
+  $("q-hint").hidden=false;
+  $("btn-hint").hidden=true;
+};
+
+/* keypad */
+const KEYS=["7","8","9","4","5","6","1","2","3","−","0",".","⌫","クリア","決定"];
+function renderKeypad(){
+  const kp=$("keypad");kp.innerHTML="";
+  KEYS.forEach(k=>{
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="key"+(k==="決定"?" go":(k==="⌫"||k==="クリア"?" fn":""));
+    b.textContent=k;
+    b.setAttribute("aria-label",k==="⌫"?"1文字消す":k);
+    b.onclick=()=>keyPress(k);
+    kp.appendChild(b);
+  });
+}
+function renderKpDisplay(state){
+  const d=$("kp-display");
+  d.className="kp-display round"+(state?" "+state:"");
+  d.innerHTML=kpValue===""?'<span class="ph">答えを入れてね</span>':kpValue.replace(/-/g,"−");
+}
+function keyPress(k){
+  if(!quiz||quiz.answered||quiz.paused)return;
+  if(k==="⌫")kpValue=kpValue.slice(0,-1);
+  else if(k==="クリア")kpValue="";
+  else if(k==="決定"){
+    if(kpValue===""||kpValue==="-"||kpValue===".")return;
+    answer(kpValue,null);
+    return;
+  }
+  else if(k==="−"){
+    kpValue=kpValue.startsWith("-")?kpValue.slice(1):"-"+kpValue;
+  }
+  else if(k==="."){
+    if(!kpValue.includes("."))kpValue=(kpValue===""||kpValue==="-"?kpValue+"0.":kpValue+".");
+  }
+  else if(kpValue.replace("-","").replace(".","").length<9)kpValue+=k;
+  renderKpDisplay();
+}
+
+function isCorrect(q,given){
+  if(quiz.style==="keypad"){
+    const v=parseFloat(given);
+    return isFinite(v)&&Math.abs(v-q.ans)<0.001;
+  }
+  return given===q.ansDisp;
+}
+
+function answer(given,btn){
+  if(!quiz||quiz.answered||quiz.paused)return;
+  quiz.answered=true;
+  $("btn-hint").hidden=true;
+  const q=quiz.qs[quiz.idx];
+  const ok=isCorrect(q,given);
+  let gained=0;
+  if(ok){
+    quiz.correct++;quiz.streak++;
+    quiz.bestStreak=Math.max(quiz.bestStreak,quiz.streak);
+    gained=quiz.hintUsed?6:10;
+    if(quiz.style==="keypad")gained+=2;
+    if(quiz.streak>0&&quiz.streak%5===0)gained+=5;
+    quiz.score+=gained;
+  }else quiz.streak=0;
+  quiz.log.push({q,given:quiz.style==="keypad"?given.replace(/-/g,"−"):given,ok});
+  if(navigator.vibrate)navigator.vibrate(ok?30:[60,40,60]);
+
+  /* paint choices / keypad */
+  if(quiz.style==="keypad"){
+    renderKpDisplay(ok?"correct":"wrong");
+    $("keypad").querySelectorAll("button").forEach(b=>b.disabled=true);
+  }else{
+    $("q-choices").querySelectorAll(".choice").forEach(b=>{
+      b.disabled=true;
+      if(b.textContent===q.ansDisp)b.classList.add("correct");
+      else if(b===btn)b.classList.add("wrong");
+      else b.classList.add("dim");
+    });
+  }
+  updateHead();
+
+  if(quiz.mode==="speed"){
+    setTimeout(()=>{ if(quiz&&!quiz.paused) nextQuestion(); },ok?450:1100);
+    if(!ok)showFeedback(ok,gained,true);
+    return;
+  }
+  showFeedback(ok,gained,false);
+}
+
+function showFeedback(ok,gained,brief){
+  const q=quiz.qs[quiz.idx];
+  const fb=$("q-feedback");
+  fb.hidden=false;
+  fb.className="feedback "+(ok?"good":"bad");
+  $("fb-verdict").textContent=ok?("正解！ +"+gained+"点"):"おしい！";
+  $("fb-ans").textContent="答えは "+q.ansDisp;
+  $("fb-exp").innerHTML=q.exp||"";
+  $("fb-exp").hidden=brief;
+  $("btn-next").hidden=brief;
+  $("btn-next").textContent=quiz.idx+1>=quiz.qs.length?"結果を見る":"次の問題へ";
+  if(!brief)setTimeout(()=>fb.scrollIntoView({behavior:"smooth",block:"nearest"}),60);
+}
+
+function nextQuestion(){
+  if(quiz.mode==="speed"){
+    quiz.idx++;
+    quiz.qs.push(genOne("mix",quiz.level,"choice",quiz.seen));
+    renderQuestion();
+    return;
+  }
+  if(quiz.idx+1>=quiz.qs.length){finishQuiz();return;}
+  quiz.idx++;
+  renderQuestion();
+}
+$("btn-next").onclick=nextQuestion;
+
+/* pause */
+$("btn-pause").onclick=()=>{ if(quiz){quiz.paused=true;$("pause-overlay").hidden=false;} };
+$("btn-resume").onclick=()=>{ if(quiz)quiz.paused=false;$("pause-overlay").hidden=true; };
+$("btn-quit").onclick=()=>{ stopTimer();quiz=null;$("pause-overlay").hidden=true;show("screen-home"); };
+
+/* ============ result ============ */
+function finishQuiz(){
+  stopTimer();
+  const total=quiz.log.length;
+  const acc=total?Math.round(quiz.correct/total*100):0;
+  let rank,msg;
+  if(quiz.mode==="speed"){
+    rank=quiz.correct+"問正解！";
+    msg=quiz.correct>=25?"バスの中の暗算マスター。降りる前に1周できそう。":
+        quiz.correct>=18?"かなり速い！この調子で毎日1分やると計算がどんどん速くなるよ。":
+        quiz.correct>=12?"いいペース。間違えた問題の解説を見ると、次はもっと速くなる。":
+        "まずは正確さから。4択でじっくり解くコースもおすすめだよ。";
+  }else if(acc===100){rank="全問正解！";msg="ノートなしでこの正確さ。暗算の感覚がしっかり身についてるね。";}
+  else if(acc>=80){rank="すごい！正解率 "+acc+"%";msg="あと少しで全問正解。間違えた問題だけもう一回やってみよう。";}
+  else if(acc>=60){rank="いい調子！正解率 "+acc+"%";msg="解説のコツを1つ覚えるだけでも、次はもっと解けるようになるよ。";}
+  else if(acc>=40){rank="正解率 "+acc+"%";msg="ヒントを使いながらで大丈夫。暗算テクニック集をのぞいてみて。";}
+  else{rank="正解率 "+acc+"%";msg="最初はみんなこんなもの。レベルを「やさしい」にして、解ける感覚から積み上げよう。";}
+  $("r-rank").textContent=rank;
+  $("r-msg").textContent=msg;
+
+  const cells=[
+    [quiz.score+"点","得点"],
+    [quiz.correct+" / "+total+"問","正解"],
+    [acc+"%","正解率"],
+    [quiz.bestStreak+"連続","最高連続正解"],
+  ];
+  if(quiz.mode!=="speed")cells.push([fmtTime(quiz.elapsed),"かかった時間"]);
+  $("r-grid").innerHTML=cells.map(c=>'<div class="cell"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>').join("");
+
+  const wrong=quiz.log.filter(l=>!l.ok);
+  $("btn-retry-wrong").hidden=wrong.length===0||quiz.mode==="speed";
+  $("r-review").innerHTML=wrong.length===0
+    ? '<div class="allclear">間違えた問題はなし。完璧！</div>'
+    : quiz.log.map(l=>
+      '<div class="rev-item"><div class="rq">'+l.q.q+'</div>'+
+      '<div class="ra">'+(l.ok?'<span class="ok">正解</span>':'<span class="ng">あなたの答え：'+l.given+'</span>')+
+      '　答え：'+l.q.ansDisp+'</div>'+
+      (l.ok?"":'<div class="re">'+l.q.exp+'</div>')+'</div>').join("");
+  show("screen-result");
+}
+$("btn-again").onclick=()=>startQuiz(quiz?quiz.mode:"normal");
+$("btn-retry-wrong").onclick=()=>{
+  const wrong=quiz.log.filter(l=>!l.ok).map(l=>l.q);
+  /* reshuffle choices so position memorisation doesn't help */
+  wrong.forEach(q=>q.choices=shuffle(q.choices));
+  startQuiz("normal",wrong);
+};
+$("btn-home").onclick=()=>show("screen-home");
+
+/* ============ home buttons / tricks ============ */
+$("btn-start").onclick=()=>startQuiz("normal");
+$("btn-speed").onclick=()=>startQuiz("speed");
+$("btn-tricks").onclick=()=>show("screen-tricks");
+$("btn-tricks-back").onclick=()=>show("screen-home");
+$("btn-tricks-start").onclick=()=>startQuiz("normal");
+$("trick-list").innerHTML=TRICKS.map((t,i)=>
+  '<div class="trick"><h3><span class="no">'+(i+1)+'</span>'+t[0]+'</h3><p>'+t[1]+'</p>'+
+  '<div class="ex">'+t[2]+'</div></div>').join("");
+</script>
+</body>
+</html>
