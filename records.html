@@ -67,9 +67,31 @@ if(!ids.length){
     html+='<h2>⚠️ 今日の弱いところ</h2>';
     weak.forEach(function(f){html+='<div class="card weak"><div class="top"><span class="name">'+f.name+'</span><span class="rate">'+Math.round(f.r*100)+'%</span></div><div class="bar"><i style="width:'+Math.round(f.r*100)+'%"></i></div><div class="meta">'+f.quiz+' ／ '+f.t+'問中 '+f.c+'問正解</div></div>'});
   }
-  html+='<h2>📚 クイズ別</h2>';
-  ids.forEach(function(id){var q=quizzes[id];var r=q.total?Math.round(q.correct/q.total*100):0;
-    html+='<div class="card"><div class="top"><span class="name">'+(q.title||id)+'</span><span class="rate">'+r+'%</span></div><div class="bar"><i style="width:'+r+'%"></i></div><div class="meta">'+(q.plays||0)+'回プレイ ／ '+(q.total||0)+'問中 '+(q.correct||0)+'問正解</div></div>'});
+  var SUBJECTS=[
+    {name:"🏯 歴史",ids:["history-people","history-words","history-total","world-history"]},
+    {name:"🌏 地理",ids:["geography-words"]},
+    {name:"🔤 英語",ids:["english-words"]},
+    {name:"🔬 理科",ids:["science-words"]},
+    {name:"📖 国語・漢検",ids:["kanken","kobun","kotowaza","yojijukugo"]},
+    {name:"➗ 数学",ids:["math","math-formula","math-words"]}
+  ];
+  var known={};SUBJECTS.forEach(function(s){s.ids.forEach(function(id){known[id]=1})});
+  var others=ids.filter(function(id){return !known[id]});
+  if(others.length)SUBJECTS.push({name:"📚 その他",ids:others});
+  html+='<h2>🎮 今日プレイしたもの</h2>';
+  SUBJECTS.forEach(function(s){
+    var played=s.ids.filter(function(id){return quizzes[id]});
+    if(!played.length)return;
+    var sc=0,st=0,sp=0;
+    played.forEach(function(id){var q=quizzes[id];sc+=q.correct||0;st+=q.total||0;sp+=q.plays||0});
+    var sr=st?Math.round(sc/st*100):0;
+    html+='<h2 style="font-size:16px;margin-top:16px">'+s.name+'　<span style="color:#888;font-size:13px;font-weight:normal">'+sp+'回 ／ '+st+'問中 '+sc+'問正解（'+sr+'%）</span></h2>';
+    played.forEach(function(id){var q=quizzes[id];var r=q.total?Math.round(q.correct/q.total*100):0;
+      html+='<div class="card"><div class="top"><span class="name">'+(q.title||id)+'</span><span class="rate">'+r+'%</span></div><div class="bar"><i style="width:'+r+'%"></i></div><div class="meta">'+(q.plays||0)+'回プレイ ／ '+(q.total||0)+'問中 '+(q.correct||0)+'問正解</div>';
+      var f=q.fields||{},fn=Object.keys(f);
+      if(fn.length){html+='<div class="meta" style="margin-top:6px">'+fn.map(function(name){var v=f[name];var fr=v.total?Math.round(v.correct/v.total*100):0;return name+' '+v.correct+'/'+v.total+'（'+fr+'%）'}).join('　')+'</div>'}
+      html+='</div>'});
+  });
   app.innerHTML=html;
 }
 // daily line graph, last 30 days: correct rate + cumulative questions
