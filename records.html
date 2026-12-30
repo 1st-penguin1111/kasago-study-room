@@ -32,6 +32,11 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#ffd54f;co
 .day{flex:1;text-align:center;font-size:11px;color:#888}
 .day .col{background:#ffe082;border-radius:6px 6px 0 0;margin:0 auto 4px;width:70%;min-height:3px}
 .day.today .col{background:#ffb300}
+.backup{margin-top:26px}
+.backup button{display:block;width:100%;border:0;border-radius:999px;padding:13px;margin-top:10px;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}
+.backup .save{background:#ffd54f;color:#5d4037}
+.backup .load{background:#fff;color:#5d4037;border:2px solid #ffd54f}
+#backup-status{margin-top:10px}
 </style>
 </head>
 <body>
@@ -39,6 +44,16 @@ a.btn{display:block;text-align:center;text-decoration:none;background:#ffd54f;co
 <h1>📊 今日の成績</h1>
 <p class="date" id="date"></p>
 <div id="app"></div>
+<div class="backup">
+<h2>💾 成績のバックアップ</h2>
+<div class="card">
+<div class="meta" style="font-size:14px">成績はこのスマホのブラウザの中だけに残ってるよ。機種変更や履歴の削除で消える前に、ときどき保存しておくと安心。取り込むときは、同じ日の記録が二重にならないように大きい方を残すよ。</div>
+<button class="save" id="backup-save" type="button">バックアップを保存する</button>
+<button class="load" id="backup-load" type="button">バックアップを取り込む</button>
+<input id="backup-file" type="file" accept="application/json,.json" hidden>
+<div class="meta" id="backup-status" role="status"></div>
+</div>
+</div>
 <a class="btn" href="index.html">勉強部屋にもどる</a>
 </div>
 <script>
@@ -162,6 +177,64 @@ if(dayRows.length){
   det+='</div></div>';
 }
 app.innerHTML+=det;
+})();
+</script>
+
+<script>
+(function(){
+var KEY="kasago_study_v1";
+var status=document.getElementById("backup-status");
+function obj(v){return (v&&typeof v==="object"&&!Array.isArray(v))?v:{}}
+function num(v){var n=Number(v);return isFinite(n)&&n>0?n:0}
+function load(){try{return obj(JSON.parse(localStorage.getItem(KEY)))}catch(e){return{}}}
+function stamp(){var d=new Date();function p(n){return String(n).padStart(2,"0")}return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())}
+/*MERGE-START*/
+function mergeBackup(current,incoming){
+  var out=JSON.parse(JSON.stringify(obj(current)));
+  out.days=obj(out.days);
+  var inDays=obj(obj(incoming).days),added=0,updated=0;
+  Object.keys(inDays).forEach(function(date){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    var inQuizzes=obj(obj(inDays[date]).quizzes);
+    if(!Object.keys(inQuizzes).length)return;
+    out.days[date]=obj(out.days[date]);
+    out.days[date].quizzes=obj(out.days[date].quizzes);
+    Object.keys(inQuizzes).forEach(function(id){
+      var inc=obj(inQuizzes[id]),cur=obj(out.days[date].quizzes[id]);
+      if(num(inc.total)<=0)return;
+      if(!cur.total){out.days[date].quizzes[id]=inc;added++}
+      else if(num(inc.total)>num(cur.total)){out.days[date].quizzes[id]=inc;updated++}
+    });
+  });
+  return {data:out,added:added,updated:updated};
+}
+/*MERGE-END*/
+document.getElementById("backup-save").addEventListener("click",function(){
+  var data=load();
+  if(!Object.keys(obj(data.days)).length){status.textContent="まだ保存する記録がないよ。";return}
+  var blob=new Blob([JSON.stringify({app:"kasago-study-room",exportedAt:new Date().toISOString(),days:data.days},null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="kasago-study-backup-"+stamp()+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  status.textContent="バックアップを保存したよ。ファイルアプリなどに残しておいてね。";
+});
+var file=document.getElementById("backup-file");
+document.getElementById("backup-load").addEventListener("click",function(){file.click()});
+file.addEventListener("change",function(){
+  var f=file.files&&file.files[0];if(!f)return;
+  f.text().then(function(text){
+    var incoming=JSON.parse(text);
+    if(!Object.keys(obj(obj(incoming).days)).length)throw new Error("empty");
+    var result=mergeBackup(load(),incoming);
+    localStorage.setItem(KEY,JSON.stringify(result.data));
+    status.textContent="取り込み完了！ 新しく追加 "+result.added+"件、更新 "+result.updated+"件。ページを読み直すよ。";
+    setTimeout(function(){location.reload()},1200);
+  }).catch(function(){
+    status.textContent="このファイルは取り込めなかったよ。バックアップのファイルか確認してね。";
+  }).finally(function(){file.value=""});
+});
 })();
 </script>
 </body>
